@@ -1,5 +1,4 @@
 // An instance of Qpsc drives the gradient-projection portion of the Projection Solver.
-import {number} from 'yargs'
 
 import {Parameters} from './Parameters'
 import {Variable} from './Variable'
