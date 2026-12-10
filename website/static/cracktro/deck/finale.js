@@ -14,30 +14,28 @@ window.CracktroDeck.slide({
     .mj-links a:focus-visible { outline: 3px solid var(--ac); outline-offset: 3px; }
   `,
   build: ({ h, em, head, view, runLayout, labelled }) => {
-    // Sparse random layouts leave every edge a clear line of sight, so most routers all return the same straight
-    // segments. Here sources and sinks sit on either side of a column of obstacles: straight lines cut through it,
-    // splines and sleeves must thread the gaps, and the parallel crossings give bundling something to merge.
-    const graph = () => {
-      const col = (x, words, extra) => words.map((label, i) => Object.assign({ id: label, label, x, y: i * 100 }, extra));
-      const nodes = [
-        ...col(0, ["parse", "lex", "graph", "node"]),
-        ...col(320, ["layer", "order", "route", "curve"], { w: 84, h: 44 }),
-        ...col(640, ["label", "pack", "box", "draw"]),
-      ];
+    // Sparse random layouts leave every edge a clear line of sight, so most routers return the same straight
+    // segments. Here two tall obstacles sit right on the direct lines and leave an S-shaped corridor between them:
+    // straight lines cut through them, splines weave between them, bundling merges the parallel edges into thick
+    // trunks and sleeves pull taut, kinked polylines over the corners. Eight edges keep each panel readable at
+    // thumbnail size. The layered panel gets normal-size obstacle nodes, since it places nodes itself.
+    const graph = obstacles => {
+      const col = (x, words) => words.map((label, i) => ({ id: label, label, x, y: (i - 1) * 60 }));
+      const wall = (label, x, y) => Object.assign({ id: label, label, x, y }, obstacles && { w: 120, h: 220 });
+      const nodes = [...col(0, ["parse", "lex", "graph"]), ...col(800, ["label", "pack", "draw"]), wall("layer", 260, -50), wall("route", 540, 50)];
       const edges = [
-        ["parse", "label"], ["lex", "pack"], ["graph", "box"], ["node", "draw"],
-        ["parse", "draw"], ["node", "label"], ["lex", "box"], ["graph", "pack"], ["parse", "pack"], ["node", "box"],
-        ["parse", "layer"], ["layer", "order"], ["order", "route"], ["route", "curve"], ["curve", "draw"],
+        ["parse", "label"], ["lex", "pack"], ["graph", "draw"], ["parse", "draw"],
+        ["graph", "label"], ["lex", "label"], ["lex", "draw"], ["parse", "pack"],
       ].map(([s, t]) => ({ s, t }));
       return { nodes, edges };
     };
-    const fixed = { layout: { type: "fixed" } };
+    const fixed = { layout: { type: "fixed" }, obstacles: true };
     const cells = [
-      ["Sugiyama splines", { layout: { type: "sugiyama", dir: "LR" }, routing: "sugiyama" }],
+      ["Sugiyama splines", { layout: { type: "sugiyama", dir: "LR" }, routing: "sugiyama", obstacles: false }],
       ["Splines", Object.assign({ routing: "spline" }, fixed)],
       ["Straight", Object.assign({ routing: "straight" }, fixed)],
       ["Rectilinear", Object.assign({ routing: "rect" }, fixed)],
-      ["Bundled", Object.assign({ routing: "bundle" }, fixed)],
+      ["Bundled", Object.assign({ routing: "bundle", bundleSep: 3 }, fixed)],
       ["Sleeve", Object.assign({ routing: "sleeve" }, fixed)],
     ].map(([name, opts]) => {
       const v = view({ width: 560, height: 330, pad: 26, maxScale: 1.2, font: 13, label: `The same graph routed with ${name}` });
@@ -50,7 +48,7 @@ window.CracktroDeck.slide({
       if (done) return;
       done = true;
       for (const c of cells) {
-        const spec = Object.assign(graph(), c.opts);
+        const spec = Object.assign(graph(c.opts.obstacles), c.opts);
         busy++;
         runLayout(spec)
           .then(r => {
@@ -66,7 +64,7 @@ window.CracktroDeck.slide({
       id: "finale",
       group: "finale",
       notes:
-        "What: The same twelve-node graph under all six edge routers (the five non-layered ones share fixed node positions), side by side, each computed live. Then where to get msagl-js.\nWhy: Choosing a router is a trade-off between clarity, style and speed, and seeing them together makes the choice concrete.\nWhen: Close the talk here. Open the repository or install @msagl/core from npm.",
+        "What: The same eight-node graph under all six edge routers, side by side, each computed live. The five non-layered panels share fixed node positions, with two tall obstacles in the way. Then where to get msagl-js.\nWhy: Choosing a router is a trade-off between clarity, style and speed, and seeing them together makes the choice concrete.\nWhen: Close the talk here. Open the repository or install @msagl/core from npm.",
       el: h(
         "section",
         { class: "slide mj mj-fin blue" },

@@ -57,7 +57,7 @@
 
     /* the live graph */
     .mj-svg .mj-n rect { fill: #161b22; stroke: var(--ac); stroke-width: 2.5; }
-    .mj-svg .mj-n text { fill: #f0f6fc; font-family: var(--sans); font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+    .mj-svg .mj-n text { fill: #f0f6fc; font-family: var(--sans); font-weight: 600; dominant-baseline: central; transform-box: fill-box; transform: translateX(-50%); }
     .mj-svg .mj-n { transition: transform .7s cubic-bezier(.3, .7, .2, 1); }
     .mj-svg .mj-n rect { transition: width .7s, height .7s, x .7s, y .7s; }
     .mj-svg .mj-n.new { opacity: 0; }
@@ -70,7 +70,7 @@
     .mj-svg .mj-edges.out { opacity: 0; transition: opacity .2s; }
     .mj-svg .mj-edges.draw .mj-e { stroke-dasharray: 1; animation: mj-draw .8s .55s ease-out backwards; }
     .mj-svg .mj-l rect { fill: #0d1117; stroke: #3d444d; stroke-width: 1.5; }
-    .mj-svg .mj-l text { fill: var(--ac); font: 500 15px var(--mono); text-anchor: middle; dominant-baseline: central; }
+    .mj-svg .mj-l text { fill: var(--ac); font: 500 15px var(--mono); dominant-baseline: central; transform-box: fill-box; transform: translateX(-50%); }
     .mj-svg .mj-wait { fill: #9198a1; font: 400 26px var(--sans); text-anchor: middle; }
     @keyframes mj-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
     @media (prefers-reduced-motion: reduce) {
