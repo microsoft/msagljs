@@ -25,7 +25,8 @@
   },
   "resolutions": {
     "apache-arrow": "8.0.0",
-    "@types/flatbuffers": "1.10.0"
+    "@types/flatbuffers": "1.10.0",
+    "websocket-driver": "^0.8.0"
   },
   "devDependencies": {
     "@tsconfig/recommended": "^1.0.1",
