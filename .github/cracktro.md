@@ -48,6 +48,21 @@ changing `modules/core/src`:
 
     yarn install && node website/tools/build-cracktro-msagl.mjs
 
+## Showcase band (precomputed)
+
+The Showcase slides draw the repository's large graphs (`website/static/**` and `modules/core/test/data/graphvis`) with the
+cracktro graph viewer (`graph.js`, WebGL). Layouts are computed ahead of time by this repository's msagl-js
+(`assets/msagl-live.js`) and stored in the cracktro packed format:
+`assets/graph/showcase-<id>.layout.cgl`, tours in `showcase-<id>.tour.json`, index in `showcase.json`.
+Rebuild after changing `modules/core/src` or the graph list (about 6 minutes, roughly 12 MB of output):
+
+    node website/tools/build-cracktro-msagl.mjs
+    node --max-old-space-size=12288 website/tools/build-cracktro-showcase.mjs [ids...]
+    node --max-old-space-size=12288 website/tools/build-cracktro-showcase.mjs --tours [ids...]
+
+Slides are `deck/showcase-<id>.js` (the `kit.showcase` helper in `deck.js`); add a script tag in
+`index.html` and a section in `slides.md` for each new graph.
+
 ## Integrations
 
 - Captions/JSON-LD: unavailable (no build integration); run `node .agents/skills/cracktro/scaffold.mjs --reading`
@@ -58,4 +73,4 @@ changing `modules/core/src`:
 
 ## Before publishing
 
-Rebuild `assets/msagl-live.js`, run `scaffold.mjs --reading`, preview, then `cd website && yarn deploy`.
+Rebuild `assets/msagl-live.js` and the showcase layouts, run `scaffold.mjs --reading`, preview, then `cd website && yarn deploy`.
