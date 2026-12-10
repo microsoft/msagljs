@@ -13,14 +13,32 @@ window.CracktroDeck.slide({
     .mj-links a:hover { border-color: var(--ac); }
     .mj-links a:focus-visible { outline: 3px solid var(--ac); outline-offset: 3px; }
   `,
-  build: ({ h, em, head, view, G, runLayout, labelled }) => {
+  build: ({ h, em, head, view, runLayout, labelled }) => {
+    // Sparse random layouts leave every edge a clear line of sight, so most routers all return the same straight
+    // segments. Here sources and sinks sit on either side of a column of obstacles: straight lines cut through it,
+    // splines and sleeves must thread the gaps, and the parallel crossings give bundling something to merge.
+    const graph = () => {
+      const col = (x, words, extra) => words.map((label, i) => Object.assign({ id: label, label, x, y: i * 100 }, extra));
+      const nodes = [
+        ...col(0, ["parse", "lex", "graph", "node"]),
+        ...col(320, ["layer", "order", "route", "curve"], { w: 84, h: 44 }),
+        ...col(640, ["label", "pack", "box", "draw"]),
+      ];
+      const edges = [
+        ["parse", "label"], ["lex", "pack"], ["graph", "box"], ["node", "draw"],
+        ["parse", "draw"], ["node", "label"], ["lex", "box"], ["graph", "pack"], ["parse", "pack"], ["node", "box"],
+        ["parse", "layer"], ["layer", "order"], ["order", "route"], ["route", "curve"], ["curve", "draw"],
+      ].map(([s, t]) => ({ s, t }));
+      return { nodes, edges };
+    };
+    const fixed = { layout: { type: "fixed" } };
     const cells = [
-      ["Sugiyama splines", { layout: { type: "sugiyama" }, routing: "sugiyama" }],
-      ["Splines", { layout: { type: "mds" }, routing: "spline" }],
-      ["Straight", { layout: { type: "mds" }, routing: "straight" }],
-      ["Rectilinear", { layout: { type: "mds" }, routing: "rect" }],
-      ["Bundled", { layout: { type: "mds" }, routing: "bundle" }],
-      ["Sleeve", { layout: { type: "mds" }, routing: "sleeve" }],
+      ["Sugiyama splines", { layout: { type: "sugiyama", dir: "LR" }, routing: "sugiyama" }],
+      ["Splines", Object.assign({ routing: "spline" }, fixed)],
+      ["Straight", Object.assign({ routing: "straight" }, fixed)],
+      ["Rectilinear", Object.assign({ routing: "rect" }, fixed)],
+      ["Bundled", Object.assign({ routing: "bundle" }, fixed)],
+      ["Sleeve", Object.assign({ routing: "sleeve" }, fixed)],
     ].map(([name, opts]) => {
       const v = view({ width: 560, height: 330, pad: 26, maxScale: 1.2, font: 13, label: `The same graph routed with ${name}` });
       const time = h("span", {}, "");
@@ -32,7 +50,7 @@ window.CracktroDeck.slide({
       if (done) return;
       done = true;
       for (const c of cells) {
-        const spec = Object.assign(G.dag(12, 6, 3), c.opts);
+        const spec = Object.assign(graph(), c.opts);
         busy++;
         runLayout(spec)
           .then(r => {
@@ -48,7 +66,7 @@ window.CracktroDeck.slide({
       id: "finale",
       group: "finale",
       notes:
-        "What: The same twelve-node graph under all six edge routers, side by side, each computed live. Then where to get msagl-js.\nWhy: Choosing a router is a trade-off between clarity, style and speed, and seeing them together makes the choice concrete.\nWhen: Close the talk here. Open the repository or install @msagl/core from npm.",
+        "What: The same twelve-node graph under all six edge routers (the five non-layered ones share fixed node positions), side by side, each computed live. Then where to get msagl-js.\nWhy: Choosing a router is a trade-off between clarity, style and speed, and seeing them together makes the choice concrete.\nWhen: Close the talk here. Open the repository or install @msagl/core from npm.",
       el: h(
         "section",
         { class: "slide mj mj-fin blue" },
