@@ -11,3 +11,6 @@ vscode-profile-*
 .DS_Store
 *.tsbuildinfo
 *.log
+
+# cracktro skill (reinstall with gh skill install)
+.agents/skills/cracktro/
