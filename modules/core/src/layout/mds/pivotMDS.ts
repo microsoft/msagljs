@@ -48,7 +48,6 @@ export class PivotMDS extends Algorithm {
     this.graph = graph
     this.length = length
     this.settings = settings
-    this.settings.ScaleX = this.settings.ScaleY = 200
   }
 
   // Executes the actual algorithm.
