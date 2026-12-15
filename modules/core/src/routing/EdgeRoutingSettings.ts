@@ -29,7 +29,7 @@ export type EdgeRoutingSettingsJSON = {
 export class EdgeRoutingSettings {
   toJSON(): EdgeRoutingSettingsJSON {
     const ret: EdgeRoutingSettingsJSON = {}
-    if (this.EdgeRoutingMode != EdgeRoutingMode.Spline) ret.edgeRoutingMode = EdgeRoutingMode.Spline
+    if (this.EdgeRoutingMode != EdgeRoutingMode.Spline) ret.edgeRoutingMode = this.EdgeRoutingMode
     if (this.ConeAngle != 30 * (Math.PI / 180)) ret.coneAngle = this.ConeAngle
     if (this.padding != 3) ret.padding = this.padding
     if (this.polylinePadding != 1.5) ret.polylinePadding = this.polylinePadding
@@ -39,7 +39,7 @@ export class EdgeRoutingSettings {
   }
   static fromJSON(source: EdgeRoutingSettingsJSON): EdgeRoutingSettings {
     const ret = new EdgeRoutingSettings()
-    if (source.edgeRoutingMode) source.edgeRoutingMode = ret.edgeRoutingMode
+    if (source.edgeRoutingMode != null) ret.EdgeRoutingMode = source.edgeRoutingMode
 
     if (source.coneAngle) ret.coneAngle = source.coneAngle
 

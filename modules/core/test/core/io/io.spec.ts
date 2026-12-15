@@ -11,6 +11,7 @@ import {layoutGeomGraph, layoutIsCalculated} from '../../../src/layout/driver'
 import {layoutGraphWithSugiayma} from '../../../src/layout/layered/layeredLayout'
 import {SugiyamaLayoutSettings} from '../../../src/layout/layered/sugiyamaLayoutSettings'
 import {CommonLayoutSettings} from '../../../src/layout/commonLayoutSettings'
+import {EdgeRoutingMode} from '../../../src/routing/EdgeRoutingMode'
 import {EdgeRoutingSettings} from '../../../src/routing/EdgeRoutingSettings'
 import {BundlingSettings} from '../../../src/routing/BundlingSettings'
 import {PlaneTransformation} from '../../../src/math/geometry/planeTransformation'
@@ -65,6 +66,63 @@ test('edge routing settings and bundling settings', () => {
   expect(es.ConeAngle == newEs.ConeAngle).toBe(true)
   expect(es.bundlingSettings == null).toBe(false)
   expect(newEs.bundlingSettings.MaxHubRadius == 20).toBe(true)
+})
+
+test('edge routing mode JSON round-trip preserves all modes', () => {
+  const defaultEs = new EdgeRoutingSettings()
+  expect(defaultEs.EdgeRoutingMode).toBe(EdgeRoutingMode.Spline)
+  expect(defaultEs.toJSON().edgeRoutingMode).toBeUndefined()
+  const roundTrippedDefault = EdgeRoutingSettings.fromJSON(JSON.parse(JSON.stringify(defaultEs.toJSON())))
+  expect(roundTrippedDefault.EdgeRoutingMode).toBe(EdgeRoutingMode.Spline)
+
+  const nonDefaultModes = [
+    EdgeRoutingMode.SplineBundling,
+    EdgeRoutingMode.StraightLine,
+    EdgeRoutingMode.SugiyamaSplines,
+    EdgeRoutingMode.Rectilinear,
+    EdgeRoutingMode.RectilinearToCenter,
+    EdgeRoutingMode.None,
+    EdgeRoutingMode.Sleeve,
+  ]
+
+  for (const mode of nonDefaultModes) {
+    const es = new EdgeRoutingSettings()
+    es.EdgeRoutingMode = mode
+    const esJSON = JSON.parse(JSON.stringify(es.toJSON()))
+    expect(esJSON.edgeRoutingMode).toBe(mode)
+
+    const newEs = EdgeRoutingSettings.fromJSON(esJSON)
+    expect(newEs.EdgeRoutingMode).toBe(mode)
+    expect(esJSON.edgeRoutingMode).toBe(mode)
+  }
+})
+
+test('edge routing settings fromJSON edge cases and layout round-trip', () => {
+  const explicitSplineSource = {edgeRoutingMode: EdgeRoutingMode.Spline}
+  const explicitSpline = EdgeRoutingSettings.fromJSON(explicitSplineSource)
+  expect(explicitSpline.EdgeRoutingMode).toBe(EdgeRoutingMode.Spline)
+  expect(explicitSplineSource.edgeRoutingMode).toBe(EdgeRoutingMode.Spline)
+
+  expect(EdgeRoutingSettings.fromJSON({}).EdgeRoutingMode).toBe(EdgeRoutingMode.Spline)
+  expect(EdgeRoutingSettings.fromJSON({edgeRoutingMode: null}).EdgeRoutingMode).toBe(EdgeRoutingMode.Spline)
+
+  const bundlingFromMode = EdgeRoutingSettings.fromJSON({edgeRoutingMode: EdgeRoutingMode.SplineBundling})
+  expect(bundlingFromMode.EdgeRoutingMode).toBe(EdgeRoutingMode.SplineBundling)
+  expect(bundlingFromMode.bundlingSettings).toBeInstanceOf(BundlingSettings)
+
+  const esWithCustomBundling = new EdgeRoutingSettings()
+  esWithCustomBundling.EdgeRoutingMode = EdgeRoutingMode.SplineBundling
+  esWithCustomBundling.bundlingSettings.MaxHubRadius = 25
+  const restoredBundling = EdgeRoutingSettings.fromJSON(JSON.parse(JSON.stringify(esWithCustomBundling.toJSON())))
+  expect(restoredBundling.EdgeRoutingMode).toBe(EdgeRoutingMode.SplineBundling)
+  expect(restoredBundling.bundlingSettings.MaxHubRadius).toBe(25)
+
+  for (const mode of [EdgeRoutingMode.SugiyamaSplines, EdgeRoutingMode.Rectilinear, EdgeRoutingMode.Spline]) {
+    const ss = new SugiyamaLayoutSettings()
+    ss.commonSettings.edgeRoutingSettings.EdgeRoutingMode = mode
+    const restoredSs = SugiyamaLayoutSettings.fromJSON(JSON.parse(JSON.stringify(ss.toJSON())))
+    expect(restoredSs.commonSettings.edgeRoutingSettings.EdgeRoutingMode).toBe(mode)
+  }
 })
 
 test('lineSegment', () => {
