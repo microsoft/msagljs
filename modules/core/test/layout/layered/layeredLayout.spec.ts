@@ -713,10 +713,14 @@ function buildAspectRatioTestGraph(): GeomGraph {
   return g
 }
 
-function layoutAndGetAspectRatio(aspectRatio: number): {ratio: number; width: number; height: number; graph: GeomGraph} {
+function layoutAndGetAspectRatio(
+  aspectRatio: number,
+  layerDirection?: LayerDirectionEnum,
+): {ratio: number; width: number; height: number; graph: GeomGraph} {
   const g = buildAspectRatioTestGraph()
   const settings = new SugiyamaLayoutSettings()
   settings.AspectRatio = aspectRatio
+  if (layerDirection != null) settings.layerDirection = layerDirection
   g.layoutSettings = settings
   layoutGraphWithSugiayma(g, null, false)
   const bb = g.boundingBox
@@ -741,6 +745,25 @@ test('SugiyamaLayoutSettings.AspectRatio reshapes layered layout', () => {
     for (const n of y.graph.shallowNodes) {
       expect(Number.isFinite(n.center.x)).toBe(true)
       expect(Number.isFinite(n.center.y)).toBe(true)
+    }
+  }
+})
+
+test('SugiyamaLayoutSettings.AspectRatio reshapes rotated layered layout', () => {
+  for (const layerDirection of [LayerDirectionEnum.LR, LayerDirectionEnum.RL]) {
+    const baseline = layoutAndGetAspectRatio(0, layerDirection)
+    const narrower = layoutAndGetAspectRatio(0.25, layerDirection)
+    const wider = layoutAndGetAspectRatio(4, layerDirection)
+    expect(Math.abs(narrower.ratio - 0.25)).toBeLessThan(Math.abs(baseline.ratio - 0.25))
+    expect(Math.abs(wider.ratio - 4)).toBeLessThan(Math.abs(baseline.ratio - 4))
+    expect(narrower.ratio).toBeLessThan(baseline.ratio)
+    expect(wider.ratio).toBeGreaterThan(baseline.ratio)
+    expect(narrower.ratio).toBeLessThan(wider.ratio)
+    for (const y of [baseline, narrower, wider]) {
+      for (const n of y.graph.shallowNodes) {
+        expect(Number.isFinite(n.center.x)).toBe(true)
+        expect(Number.isFinite(n.center.y)).toBe(true)
+      }
     }
   }
 })

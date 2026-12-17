@@ -502,8 +502,8 @@ export class LayeredLayout extends Algorithm {
   }
 
   private adjustToDesiredAspectRatio() {
-    const desiredAR = this.sugiyamaSettings.AspectRatio
-    if (!(desiredAR > 0) || !Number.isFinite(desiredAR)) return
+    const requestedAR = this.sugiyamaSettings.AspectRatio
+    if (!(requestedAR > 0) || !Number.isFinite(requestedAR)) return
     if (this.anchors.length === 0) return
     const bb = this.originalGraph.boundingBox
     if (bb == null) return
@@ -512,6 +512,10 @@ export class LayeredLayout extends Algorithm {
     if (!(width > 0) || !(height > 0) || !Number.isFinite(width) || !Number.isFinite(height)) return
     const currentAR = width / height
     if (!(currentAR > 0) || !Number.isFinite(currentAR)) return
+    // Layout runs in pre-transform coordinates. A +/-90 degree layer direction rotation
+    // swaps width and height in the final output, so invert the requested ratio here.
+    const swapsAxes = this.sugiyamaSettings.transformIsRotation(Math.PI / 2) || this.sugiyamaSettings.transformIsRotation(-Math.PI / 2)
+    const desiredAR = swapsAxes ? 1 / requestedAR : requestedAR
     this.StretchToDesiredAspectRatio(currentAR, desiredAR)
   }
 
