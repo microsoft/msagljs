@@ -497,8 +497,22 @@ export class LayeredLayout extends Algorithm {
 
     this.CalculateOriginalGraphBox()
 
-    // address this.sugiyamaSettings.AspectRatio at the final stage
+    this.adjustToDesiredAspectRatio()
     return layerArrays
+  }
+
+  private adjustToDesiredAspectRatio() {
+    const desiredAR = this.sugiyamaSettings.AspectRatio
+    if (!(desiredAR > 0) || !Number.isFinite(desiredAR)) return
+    if (this.anchors.length === 0) return
+    const bb = this.originalGraph.boundingBox
+    if (bb == null) return
+    const width = bb.width
+    const height = bb.height
+    if (!(width > 0) || !(height > 0) || !Number.isFinite(width) || !Number.isFinite(height)) return
+    const currentAR = width / height
+    if (!(currentAR > 0) || !Number.isFinite(currentAR)) return
+    this.StretchToDesiredAspectRatio(currentAR, desiredAR)
   }
 
   StretchToDesiredAspectRatio(aspectRatio: number, desiredAR: number) {

@@ -678,3 +678,69 @@ test('train11.gv', () => {
   expect(edgesAreAttached(dg.graph)).toBe(true)
   SvgDebugWriter.writeGeomGraph('./tmp/train11.gv.svg', <GeomGraph>GeomObject.getGeom(dg.graph))
 })
+
+function buildAspectRatioTestGraph(): GeomGraph {
+  const g = new GeomGraph(new Graph('graph'))
+  const layerCount = 8
+  const nodesPerLayer = 5
+  for (let l = 0; l < layerCount; l++) {
+    for (let k = 0; k < nodesPerLayer; k++) {
+      setNode(g, `n${l}_${k}`, 10, 10)
+    }
+  }
+  const addEdge = (fromLayer: number, fromIndex: number, toLayer: number, toIndex: number) => {
+    g.setEdge(`n${fromLayer}_${fromIndex}`, `n${toLayer}_${toIndex}`)
+  }
+  // 70 edges between adjacent layers
+  for (let l = 0; l < layerCount - 1; l++) {
+    for (let k = 0; k < nodesPerLayer; k++) {
+      addEdge(l, k, l + 1, k)
+      addEdge(l, k, l + 1, (k + 1) % nodesPerLayer)
+    }
+  }
+  // 35 more adjacent-layer edges
+  for (let l = 0; l < layerCount - 1; l++) {
+    for (let k = 0; k < nodesPerLayer; k++) {
+      addEdge(l, k, l + 1, (k + 2) % nodesPerLayer)
+    }
+  }
+  // 15 skip-layer edges, 120 edges in total
+  for (let l = 0; l < 3; l++) {
+    for (let k = 0; k < nodesPerLayer; k++) {
+      addEdge(l, k, l + 2, k)
+    }
+  }
+  return g
+}
+
+function layoutAndGetAspectRatio(aspectRatio: number): {ratio: number; width: number; height: number; graph: GeomGraph} {
+  const g = buildAspectRatioTestGraph()
+  const settings = new SugiyamaLayoutSettings()
+  settings.AspectRatio = aspectRatio
+  g.layoutSettings = settings
+  layoutGraphWithSugiayma(g, null, false)
+  const bb = g.boundingBox
+  return {ratio: bb.width / bb.height, width: bb.width, height: bb.height, graph: g}
+}
+
+test('SugiyamaLayoutSettings.AspectRatio reshapes layered layout', () => {
+  expect(Array.from(buildAspectRatioTestGraph().deepEdges).length).toBe(120)
+  const baseline = layoutAndGetAspectRatio(0)
+  const defaultLayout = layoutAndGetAspectRatio(new SugiyamaLayoutSettings().AspectRatio)
+  expect(defaultLayout.width).toBeCloseTo(baseline.width, 6)
+  expect(defaultLayout.height).toBeCloseTo(baseline.height, 6)
+
+  const narrower = layoutAndGetAspectRatio(0.25)
+  const wider = layoutAndGetAspectRatio(4)
+  expect(Math.abs(narrower.ratio - 0.25)).toBeLessThan(Math.abs(baseline.ratio - 0.25))
+  expect(Math.abs(wider.ratio - 4)).toBeLessThan(Math.abs(baseline.ratio - 4))
+  expect(narrower.ratio).toBeLessThan(baseline.ratio)
+  expect(wider.ratio).toBeGreaterThan(baseline.ratio)
+  expect(narrower.ratio).toBeLessThan(wider.ratio)
+  for (const y of [baseline, narrower, wider]) {
+    for (const n of y.graph.shallowNodes) {
+      expect(Number.isFinite(n.center.x)).toBe(true)
+      expect(Number.isFinite(n.center.y)).toBe(true)
+    }
+  }
+})
