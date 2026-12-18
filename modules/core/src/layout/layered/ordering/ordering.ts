@@ -653,44 +653,54 @@ export class Ordering extends Algorithm {
 
   ExchangeWithGainWithNoDisturbance(layer: number[]) {
     let wasGain = false
-
-    let gain: boolean
-    do {
-      gain = this.ExchangeWithGain(layer)
-      wasGain = wasGain || gain
-    } while (gain)
+    // The gain of swapping two adjacent vertices depends only on the positions of their neighbors
+    // in the adjacent layers, which do not change here. So the pairs to the left of the region
+    // touched by an exchange keep having no gain, and the search resumes there instead of at 0.
+    let from = 0
+    while ((from = this.ExchangeWithGain(layer, from)) >= 0) wasGain = true
 
     return wasGain
   }
 
-  ExchangeWithGain(layer: number[]) {
-    //find a first pair giving some gain
-    for (let i = 0; i < layer.length - 1; i++)
+  /** Finds the first pair at or after 'from' giving some gain and swaps it; then the swapped vertices keep moving
+   * apart while the swaps do not increase the crossings. Returns the position to resume the search from, or -1 if there was no gain. */
+  ExchangeWithGain(layer: number[], from = 0): number {
+    for (let i = from; i < layer.length - 1; i++)
       if (this.SwapWithGain(layer[i], layer[i + 1])) {
-        this.SwapToTheLeft(layer, i)
+        const left = this.SwapToTheLeft(layer, i)
         this.SwapToTheRight(layer, i + 1)
-        return true
+        return Math.max(0, left - 1)
       }
 
-    return false
+    return -1
   }
 
-  SwapToTheLeft(layer: number[], i: number) {
-    for (let j = i - 1; j >= 0; j--) this.AdjacentSwapToTheRight(layer, j)
+  /** moves layer[i] to the left while the swaps do not increase the crossings, returns its final position */
+  SwapToTheLeft(layer: number[], i: number): number {
+    let j = i - 1
+    while (j >= 0 && this.AdjacentSwapToTheRight(layer, j)) j--
+    return j + 1
   }
 
+  /** moves layer[i] to the right while the swaps do not increase the crossings */
   SwapToTheRight(layer: number[], i: number) {
-    for (let j = i; j < layer.length - 1; j++) this.AdjacentSwapToTheRight(layer, j)
+    let j = i
+    while (j < layer.length - 1 && this.AdjacentSwapToTheRight(layer, j)) j++
   }
 
-  // swaps i-th element with i+1
-  AdjacentSwapToTheRight(layer: number[], i: number) {
+  /** swaps i-th element with i+1 if it reduces the crossings, or with probability 1/2 if the crossings do not change;
+   * returns true if the swap happened */
+  AdjacentSwapToTheRight(layer: number[], i: number): boolean {
     const u = layer[i]
     const v = layer[i + 1]
 
     const gain = this.SwapGain(u, v)
 
-    if (gain > 0 || (gain === 0 && HeadOfTheCoin())) this.Swap(u, v)
+    if (gain > 0 || (gain === 0 && HeadOfTheCoin())) {
+      this.Swap(u, v)
+      return true
+    }
+    return false
   }
 
   SwapGain(u: number, v: number) {
