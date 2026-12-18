@@ -274,6 +274,21 @@
       svg.append(gC, gE, gN, gL, wait);
       const nodes = new Map();
       const clusters = new Map();
+      // Labels may cross while nodes glide from one layout to the next: that is intended, so diagnostics skip
+      // overlaps of a gliding node and check it again once it lands.
+      const glideOf = g => g.getAnimations().find(a => a.transitionProperty === "transform");
+      const watched = new WeakSet();
+      const landed = e => {
+        const g = e.currentTarget;
+        if (e.target === g && e.propertyName === "transform" && !glideOf(g)) delete g.dataset.cracktroOverlap;
+      };
+      function gliding(g) {
+        g.dataset.cracktroOverlap = "ignore";
+        if (watched.has(g)) return;
+        watched.add(g);
+        g.addEventListener("transitionend", landed);
+        g.addEventListener("transitioncancel", landed);
+      }
       function draw(res, { animate = true } = {}) {
         wait.remove();
         const b = res.box;
@@ -303,6 +318,7 @@
 
         // nodes: reuse by id so they glide to their new place
         const liveN = new Set();
+        const moved = [];
         for (const n of res.nodes) {
           liveN.add(n.id);
           let g = nodes.get(n.id);
@@ -316,12 +332,14 @@
           const [r, t] = g.children;
           const w = n.w * k, hh = n.h * k;
           g.style.transform = `translate(${X(n.x)}px, ${Y(n.y)}px)`;
+          if (!fresh) moved.push(g);
           Object.assign(r.style, { x: fmt(-w / 2) + "px", y: fmt(-hh / 2) + "px", width: fmt(w) + "px", height: fmt(hh) + "px" });
           t.textContent = n.label || n.id;
           t.style.fontSize = fmt(fs) + "px";
           if (fresh && animate) requestAnimationFrame(() => g.classList.remove("new"));
         }
         for (const [id, g] of nodes) if (!liveN.has(id)) (g.remove(), nodes.delete(id));
+        moved.filter(glideOf).forEach(gliding); // read every glide first: tagging between reads would restyle per node
 
         // edges and their labels are redrawn: the old set fades, the new one draws in once the nodes land
         const old = gE;
