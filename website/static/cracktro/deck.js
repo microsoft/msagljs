@@ -37,7 +37,7 @@
     .mj-status { display: flex; justify-content: space-between; gap: 16px; padding: 12px 22px; border-top: 1px solid #30363d;
       color: #9198a1; font: 400 20px/1.3 var(--mono); }
     .mj-status b { color: var(--ac); font-weight: 500; }
-    .mj-side { display: grid; align-content: start; gap: 22px; min-height: 0; }
+    .mj-side { display: grid; align-content: start; gap: 16px; min-height: 0; }
     .mj-side p { margin: 0; font-size: 27px; color: #c9d1d9; }
     .mj-side p b { color: #f0f6fc; font-weight: 600; }
     .mj-lbl { color: #9198a1; font: 500 18px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
@@ -50,7 +50,7 @@
     .mj-btn[aria-pressed="true"]::before { content: "● "; }
     .mj-btn.ghost { border-style: dashed; color: #c9d1d9; }
     .mj-code { margin: 0; padding: 18px 22px; border-radius: 16px; background: #010409d0; border: 1px solid #30363d; color: #c9d1d9;
-      font: 400 19px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; }
+      font: 400 16px/1.4 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; }
     .mj-code b { color: var(--ac); font-weight: 600; }
     .mj-code i { color: #8b949e; font-style: normal; }
     .mj-note { min-height: 2.8em; }
