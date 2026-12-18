@@ -28,6 +28,9 @@ import {
   SplineRouter,
   AttributeRegistry,
   TileMap,
+  Edge,
+  FastIncrementalLayoutSettings,
+  layoutGeomGraph,
 } from '../../../src'
 import {parseDot, parseJSON} from '@msagl/parser'
 import {Arrowhead} from '../../../src/layout/core/arrowhead'
@@ -773,4 +776,59 @@ test('SugiyamaLayoutSettings.AspectRatio reshapes rotated layered layout', () =>
       }
     }
   }
+})
+
+function cancelTestGraph(settings: SugiyamaLayoutSettings | FastIncrementalLayoutSettings) {
+  const g = new Graph()
+  const gg = new GeomGraph(g)
+  const ns: Node[] = []
+  for (let i = 0; i < 60; i++) {
+    const n = g.addNode(new Node('n' + i))
+    new GeomNode(n).boundaryCurve = CurveFactory.mkRectangleWithRoundedCorners(40, 20, 3, 3, new Point(0, 0))
+    ns.push(n)
+  }
+  for (let i = 0; i < 60; i++) for (const d of [1, 7, 31]) new GeomEdge(new Edge(ns[i], ns[(i + d) % 60]))
+  // a second connected component
+  const x = g.addNode(new Node('x'))
+  const y = g.addNode(new Node('y'))
+  new GeomNode(x).boundaryCurve = CurveFactory.mkRectangleWithRoundedCorners(40, 20, 3, 3, new Point(0, 0))
+  new GeomNode(y).boundaryCurve = CurveFactory.mkRectangleWithRoundedCorners(40, 20, 3, 3, new Point(0, 0))
+  new GeomEdge(new Edge(x, y))
+  gg.layoutSettings = settings
+  return gg
+}
+
+class CancelAfterChecks extends CancelToken {
+  checks = 0
+  constructor(private allowedChecks: number) {
+    super()
+  }
+  get canceled() {
+    return ++this.checks > this.allowedChecks
+  }
+}
+
+test('layered layout honors a canceled CancelToken and keeps the graph intact', () => {
+  const gg = cancelTestGraph(new SugiyamaLayoutSettings())
+  const ct = new CancelToken()
+  ct.canceled = true
+  expect(() => layoutGraphWithSugiayma(gg, ct, false)).toThrow('cancelled')
+  expect(gg.graph.shallowNodeCount).toBe(62)
+  expect(gg.graph.edgeCount).toBe(181)
+  for (const n of gg.graph.shallowNodes) expect(n.parent).toBe(gg.graph)
+  for (const e of gg.deepEdges) expect(e.curve).toBeUndefined()
+
+  // the token is checked during the layout too, not only on entry
+  const late = new CancelAfterChecks(2)
+  expect(() => layoutGraphWithSugiayma(cancelTestGraph(new SugiyamaLayoutSettings()), late, false)).toThrow('cancelled')
+})
+
+test('fast incremental layout honors a canceled CancelToken', () => {
+  const ct = new CancelToken()
+  ct.canceled = true
+  expect(() => layoutGeomGraph(cancelTestGraph(new FastIncrementalLayoutSettings()), ct)).toThrow('cancelled')
+  const notCanceled = new CancelToken()
+  const gg = cancelTestGraph(new FastIncrementalLayoutSettings())
+  layoutGeomGraph(gg, notCanceled)
+  for (const e of gg.deepEdges) expect(e.curve).toBeDefined()
 })
