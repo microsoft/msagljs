@@ -727,6 +727,13 @@ function layoutAndGetAspectRatio(
   return {ratio: bb.width / bb.height, width: bb.width, height: bb.height, graph: g}
 }
 
+test('SugiyamaLayoutSettings.NodeSeparation is settable', () => {
+  const s = new SugiyamaLayoutSettings()
+  s.NodeSeparation = 20
+  expect(s.NodeSeparation).toBe(20)
+  expect(s.commonSettings.NodeSeparation).toBe(20)
+})
+
 test('SugiyamaLayoutSettings.AspectRatio reshapes layered layout', () => {
   expect(Array.from(buildAspectRatioTestGraph().deepEdges).length).toBe(120)
   const baseline = layoutAndGetAspectRatio(0)

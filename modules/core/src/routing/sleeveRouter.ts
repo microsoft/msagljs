@@ -28,6 +28,7 @@ import {InteractiveObstacleCalculator} from './interactiveObstacleCalculator'
 import {ShapeCreator} from './ShapeCreator'
 import {Shape} from './shape'
 import {RelativeShape} from './RelativeShape'
+import {debugLog, debugTime, debugTimeEnd} from '../utils/debugLog'
 import {
   getAncestorSetsMap,
   groupEdgesByPassport,
@@ -957,10 +958,10 @@ export function routeSleeveEdges(
   // build CDT — do NOT add port locations as isolated sites,
   // because ports inside other nodes' obstacles would break
   // the obstacle-interior check (null-owner sites create holes).
-  console.time('SleeveRouter CDT')
+  debugTime('SleeveRouter CDT')
   const cdt = new Cdt([], obstacles, [])
   cdt.run()
-  console.timeEnd("SleeveRouter CDT")
+  debugTimeEnd('SleeveRouter CDT')
 
   // Build triangle index for fast typed-array Dijkstra/A*
   const idx = new TriangleIndex(cdt)
@@ -1003,7 +1004,7 @@ export function routeSleeveEdges(
   }
 
   // route edges using indexed Dijkstra tree per root node
-  console.time('SleeveRouter routing')
+  debugTime('SleeveRouter routing')
 
   // Mode selection (see SleeveRouteMode):
   //   'astar'       — one A* per edge; no batched Dijkstra.
@@ -1182,7 +1183,7 @@ export function routeSleeveEdges(
     for (const v of visited) { gScore[v] = Infinity; parentEdgeIdx[v] = -1 }
     visited.length = 0
   }
-  console.timeEnd('SleeveRouter routing')
+  debugTimeEnd('SleeveRouter routing')
 }
 
 /** Adjust bezier coefficients at each corner so curves stay within padding

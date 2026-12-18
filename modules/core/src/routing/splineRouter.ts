@@ -53,6 +53,7 @@ import {Node} from '..'
 import {edgeNodesBelongToSet} from '../structs/graph'
 import {initRandom} from '../utils/random'
 import {RelativeShape} from './RelativeShape'
+import {debugLog, debugTime, debugTimeEnd} from '../utils/debugLog'
 
 /**  routing edges around shapes */
 export class SplineRouter extends Algorithm {
@@ -194,7 +195,7 @@ export class SplineRouter extends Algorithm {
     if (this.geomGraph.isEmpty()) {
       return
     }
-    console.time('SplineRouter')
+    debugTime('SplineRouter')
 
     const obstacles = ShapeCreator.GetShapes(this.geomGraph, this.edges)
     if (
@@ -210,7 +211,7 @@ export class SplineRouter extends Algorithm {
     this.GetOrCreateRoot()
     this.RouteOnRoot()
     this.RemoveRoot()
-    console.timeEnd('SplineRouter')
+    debugTimeEnd('SplineRouter')
   }
 
   /** Uses the existing routes and optimizing them only to avoid 'activeNodes'.   */
@@ -487,7 +488,7 @@ export class SplineRouter extends Algorithm {
       const cdtOnLooseObstacles = this.getCdtFromPassport(obstacleShapes)
       interactiveEdgeRouter.pathOptimizer.setCdt(cdtOnLooseObstacles)
     } catch (e: any) {
-      console.log(e)
+      debugLog(e)
       interactiveEdgeRouter.pathOptimizer.setCdt(null)
     }
     if (this.RouteMultiEdgesAsBundles) {
@@ -518,7 +519,7 @@ export class SplineRouter extends Algorithm {
       interactiveEdgeRouter.rerouteEdge(edge)
       Arrowhead.trimSplineAndCalculateArrowheadsII(edge, edge.sourcePort.Curve, edge.targetPort.Curve, edge.curve, false)
     } catch (e: any) {
-      console.log('failed')
+      debugLog('failed to reroute edge', e)
       // It is fine for reroute to fail
       // Just do nothing in this case: the edge will remain unchanged.
       // this happens when the polyline corresponding to the edge is crossing a loose polyline, passinge too close to a node.

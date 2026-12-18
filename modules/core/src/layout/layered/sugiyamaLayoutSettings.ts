@@ -39,6 +39,9 @@ export class SugiyamaLayoutSettings implements ILayoutSettings {
   get NodeSeparation(): number {
     return this.commonSettings.NodeSeparation
   }
+  set NodeSeparation(value: number) {
+    this.commonSettings.NodeSeparation = value
+  }
   get edgeRoutingSettings() {
     return this.commonSettings.edgeRoutingSettings
   }
