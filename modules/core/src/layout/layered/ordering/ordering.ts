@@ -225,6 +225,7 @@ export class Ordering extends Algorithm {
 
     //Stopwatch sw = Stopwatch.StartNew();
     for (let i = 0; i < this.MaxOfIterations && countOfNoGainSteps < this.NoGainStepsBound && !this.measure.IsPerfect(); i++) {
+      this.throwIfCanceled()
       const up = i % 2 === 0
 
       this.LayerByLayerSweep(up)
@@ -430,6 +431,7 @@ export class Ordering extends Algorithm {
     let count = 0
     let progress = true
     while (progress && count++ < this.MaxNumberOfAdjacentExchanges) {
+      this.throwIfCanceled()
       progress = false
       for (let i = 0; i < this.layers.length; i++) progress = this.AdjExchangeLayer(i) || progress
       for (let i = this.layers.length - 2; i >= 0; i--) progress = this.AdjExchangeLayer(i) || progress
