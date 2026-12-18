@@ -767,3 +767,10 @@ test('SugiyamaLayoutSettings.AspectRatio reshapes rotated layered layout', () =>
     }
   }
 })
+
+test('SugiyamaLayoutSettings.NodeSeparation is settable', () => {
+  const s = new SugiyamaLayoutSettings()
+  s.NodeSeparation = 20
+  expect(s.NodeSeparation).toBe(20)
+  expect(s.commonSettings.NodeSeparation).toBe(20)
+})
