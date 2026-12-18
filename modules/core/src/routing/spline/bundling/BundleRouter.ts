@@ -43,7 +43,7 @@ export class BundleRouter extends Algorithm {
 
   LooseHierarchy: RectangleNode<Polyline, Point>
 
-  Status: BundlingStatus
+  Status = BundlingStatus.Success
   VisibilityGraph: VisibilityGraph
   loosePolylineOfPort: (a: Port) => Polyline
 
