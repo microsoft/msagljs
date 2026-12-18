@@ -25,7 +25,6 @@
   },
   "dependencies": {
     "queue-typescript": "^1.0.1",
-    "reliable-random": "^0.0.1",
     "stack-typescript": "^1.0.4",
     "typescript-string-operations": "^1.4.1"
   },
