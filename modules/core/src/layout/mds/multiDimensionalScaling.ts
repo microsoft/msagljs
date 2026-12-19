@@ -206,16 +206,28 @@ export class MultidimensionalScaling {
         }
       }
     }
+    // a local reference avoids a global lookup per step, which is slow when running inside a vm context
+    const sqrt = Math.sqrt
     for (let c = 0; c < numberOfIterations; c++) {
       for (let i = 0; i < k; i++) {
+        const di = d[i]
+        const wi = w[i]
+        const xi = x[index[i]]
+        const yi = y[index[i]]
         let xNew = 0
         let yNew = 0
         for (let j = 0; j < n; j++) {
           if (i !== j) {
-            let inv = Math.sqrt(Math.pow(x[index[i]] - x[j], 2) + Math.pow(y[index[i]] - y[j], 2))
+            const xj = x[j]
+            const yj = y[j]
+            const dx = xi - xj
+            const dy = yi - yj
+            let inv = sqrt(dx * dx + dy * dy)
             if (inv > 0) inv = 1 / inv
-            xNew += w[i][j] * (x[j] + d[i][j] * (x[index[i]] - x[j]) * inv)
-            yNew += w[i][j] * (y[j] + d[i][j] * (y[index[i]] - y[j]) * inv)
+            const wij = wi[j]
+            const dij = di[j]
+            xNew += wij * (xj + dij * dx * inv)
+            yNew += wij * (yj + dij * dy * inv)
           }
         }
         x[index[i]] = xNew / wSum[i]
@@ -259,10 +271,11 @@ export class MultidimensionalScaling {
   // exponent.
   static ExponentialWeightMatrix(d: number[][], exponent: number): number[][] {
     const w = new Array<number[]>(d.length)
+    const pow = Math.pow
     for (let i = 0; i < d.length; i++) {
       w[i] = new Array<number>(d[i].length).fill(0)
       for (let j = 0; j < d[i].length; j++) {
-        if (d[i][j] > 0) w[i][j] = Math.pow(d[i][j], exponent)
+        if (d[i][j] > 0) w[i][j] = pow(d[i][j], exponent)
       }
     }
     return w

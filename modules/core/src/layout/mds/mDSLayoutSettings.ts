@@ -57,7 +57,7 @@ export class MdsLayoutSettings implements ILayoutSettings {
 
     if (!this._removeOverlaps) ret.removeOverlaps = this._removeOverlaps
 
-    if (this._callIterationsWithMajorizationThreshold != 3000)
+    if (this._callIterationsWithMajorizationThreshold != MdsLayoutSettings.DefaultCallIterationsWithMajorizationThreshold)
       ret._callIterationsWithMajorizationThreshold = this._callIterationsWithMajorizationThreshold
     return ret
   }
@@ -92,8 +92,9 @@ export class MdsLayoutSettings implements ILayoutSettings {
 
   private _removeOverlaps = true
 
-  /** do not call iterations with majorization, the local layout improvement heuristic, for graph with at least 2000 nodes */
-  _callIterationsWithMajorizationThreshold = 2000
+  static readonly DefaultCallIterationsWithMajorizationThreshold = 2000
+  /** do not call iterations with majorization, the local layout improvement heuristic, for graphs with at least this many nodes */
+  _callIterationsWithMajorizationThreshold = MdsLayoutSettings.DefaultCallIterationsWithMajorizationThreshold
 
   // remove overlaps between node boundaries
   get removeOverlaps(): boolean {
@@ -162,7 +163,7 @@ export class MdsLayoutSettings implements ILayoutSettings {
   }
 
   GetNumberOfIterationsWithMajorization(nodeCount: number): number {
-    if (nodeCount > this.CallIterationsWithMajorizationThreshold) {
+    if (nodeCount >= this.CallIterationsWithMajorizationThreshold) {
       return 0
     }
 

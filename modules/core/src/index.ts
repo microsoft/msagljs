@@ -46,6 +46,7 @@ export {debugCurvesToSvg, installBrowserDebugCurvesDownloader} from './math/geom
 export {SugiyamaLayoutSettings} from './layout/layered/sugiyamaLayoutSettings'
 export {LayeredLayout} from './layout/layered/layeredLayout'
 export {CancelToken} from './utils/cancelToken'
+export {setDebugLogging, isDebugLoggingEnabled} from './utils/debugLog'
 export {CurveFactory, interpolateICurve, Point, PointArray, ICurve, Rectangle, Size, parameterSpan, RectJSON} from './math/geometry'
 export {LayerDirectionEnum} from './layout/layered/layerDirectionEnum'
 export {
