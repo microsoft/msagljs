@@ -57,7 +57,7 @@ export class MdsLayoutSettings implements ILayoutSettings {
 
     if (!this._removeOverlaps) ret.removeOverlaps = this._removeOverlaps
 
-    if (this._callIterationsWithMajorizationThreshold != 3000)
+    if (this._callIterationsWithMajorizationThreshold != 2000)
       ret._callIterationsWithMajorizationThreshold = this._callIterationsWithMajorizationThreshold
     return ret
   }
@@ -162,11 +162,12 @@ export class MdsLayoutSettings implements ILayoutSettings {
   }
 
   GetNumberOfIterationsWithMajorization(nodeCount: number): number {
-    if (nodeCount > this.CallIterationsWithMajorizationThreshold) {
+    if (nodeCount >= this.CallIterationsWithMajorizationThreshold) {
       return 0
     }
 
-    return this.IterationsWithMajorization
+    const remainingNodeRatio = 1 - nodeCount / this.CallIterationsWithMajorizationThreshold
+    return Math.floor(this.IterationsWithMajorization * remainingNodeRatio)
   }
 
   get CallIterationsWithMajorizationThreshold(): number {

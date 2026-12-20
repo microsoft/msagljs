@@ -10,6 +10,27 @@ test('default MdsLayoutSettings scale is 200', () => {
   expect(settings.ScaleY).toBe(200)
 })
 
+test('MdsLayoutSettings scales majorization iterations down to its threshold', () => {
+  const settings = new MdsLayoutSettings()
+  expect(settings.GetNumberOfIterationsWithMajorization(1000)).toBe(15)
+  expect(settings.GetNumberOfIterationsWithMajorization(1999)).toBe(0)
+  expect(settings.GetNumberOfIterationsWithMajorization(2000)).toBe(0)
+  expect(settings.GetNumberOfIterationsWithMajorization(2001)).toBe(0)
+
+  settings.CallIterationsWithMajorizationThreshold = 0
+  expect(settings.GetNumberOfIterationsWithMajorization(0)).toBe(0)
+})
+
+test('MdsLayoutSettings only serializes a non-default majorization threshold', () => {
+  const settings = new MdsLayoutSettings()
+  expect(settings.toJSON()).not.toHaveProperty('_callIterationsWithMajorizationThreshold')
+
+  settings.CallIterationsWithMajorizationThreshold = 1500
+  const serialized = settings.toJSON()
+  expect(serialized._callIterationsWithMajorizationThreshold).toBe(1500)
+  expect(MdsLayoutSettings.fromJSON(serialized).CallIterationsWithMajorizationThreshold).toBe(1500)
+})
+
 test('PivotMDS keeps ScaleX/ScaleY set by the caller', () => {
   const graph = new Graph()
   graph.addNode(new Node('a'))
