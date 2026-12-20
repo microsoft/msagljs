@@ -29,6 +29,11 @@
   const round = (/** @type {number} */ n) => Math.round(n);
   const r1 = (/** @type {number} */ n) => Math.round(n * 10) / 10;
   const r2 = (/** @type {number} */ n) => Math.round(n * 100) / 100;
+  const horizontalSpill = (/** @type {Element} */ el) => {
+    if (el instanceof SVGElement) return 0;
+    const h = /** @type {HTMLElement} */ (el);
+    return h.scrollWidth - h.clientWidth;
+  };
   // classes the runtime or slide code commonly toggles: never part of an element id, which must not change by step
   const STATE_CLASS = /^(cr-|is-|has-)|^(active|leaving|fadeout|on|off|lit|in|out|show|shown|hide|hidden|visible|open|done|current|previous|future|next|prev|up-in|up-out|down-in|down-out|run|running|play|playing|go|ready)$/;
   const GEOMETRY = /^(transform|translate|rotate|scale|left|top|right|bottom|inset|margin|width|height|offset|x|y|cx|cy|d|clip|clipPath|clip-path)/;
@@ -675,9 +680,8 @@
         // text overflowing its own fixed-size box
         if (text && !/^(inline|contents)$/.test(s.display) && !ignored(el, "overflow")) {
           // layout overflow, not glyph ink: descenders and tight line-heights are not defects
-          const h = /** @type {HTMLElement} */ (el);
           const box = el.getBoundingClientRect(), slack = parseFloat(s.fontSize) * 0.25;
-          const spill = Math.max(h.scrollWidth - h.clientWidth, (raw.bottom - box.bottom) / sb.sx - slack);
+          const spill = Math.max(horizontalSpill(el), (raw.bottom - box.bottom) / sb.sx - slack);
           if (spill > 2 && !anyMotion(el)) add({ kind: "text-overflow", severity: settled ? "error" : "warning", element: eid(el), text: text.slice(0, 40), spill: round(spill), source: site(el), hint: "text spills out of its box; shorten it, reduce font-size or let the box grow" });
         }
         if (text) {
@@ -1040,5 +1044,5 @@
     };
     return api;
   }
-  root.CracktroDiagnose = { attach, parseAddress, formatAddress };
+  root.CracktroDiagnose = { attach, parseAddress, formatAddress, horizontalSpill };
 })();
