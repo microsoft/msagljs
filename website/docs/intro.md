@@ -15,4 +15,6 @@ sidebar_position: 1
 To browse a large graph please use [Web-GL renderer example](https://microsoft.github.io/msagljs/renderer-webgl/index.html),
 and to browse and to edit a smaller graph use [SVG-renderer example](https://microsoft.github.io/msagljs/renderer-svg/index.html)
 
+For a quick visual overview, take the [interactive tour](https://microsoft.github.io/msagljs/cracktro/): a slide deck that runs every MSAGL-JS layout and edge-routing feature live in the browser.
+
 For browsing large graphs with the new **sleeve routing** and tile-pyramid semantic zoom, see the [Demos and paper](./demos.md) page, which links the paper and the two new WebGL demos.
