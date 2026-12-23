@@ -167,7 +167,8 @@ export class MdsLayoutSettings implements ILayoutSettings {
       return 0
     }
 
-    return this.IterationsWithMajorization
+    const remainingNodeRatio = 1 - nodeCount / this.CallIterationsWithMajorizationThreshold
+    return Math.floor(this.IterationsWithMajorization * remainingNodeRatio)
   }
 
   get CallIterationsWithMajorizationThreshold(): number {
