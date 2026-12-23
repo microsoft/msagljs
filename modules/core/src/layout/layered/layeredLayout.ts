@@ -124,8 +124,10 @@ export class LayeredLayout extends Algorithm {
       this.originalGraph.boundingBox = Rectangle.mkEmpty()
       return
     }
+    this.throwIfCanceled()
     preRunTransform(this.originalGraph, this.sugiyamaSettings.transform)
     this.engineLayerArrays = this.calculateLayers()
+    this.throwIfCanceled()
     if (this.sugiyamaSettings.edgeRoutingSettings.EdgeRoutingMode === EdgeRoutingMode.SugiyamaSplines) {
       this.runPostLayering()
     }
@@ -482,6 +484,7 @@ export class LayeredLayout extends Algorithm {
 
   CalculateLayerArrays(): LayerArrays {
     const layerArrays = this.CalculateYLayers()
+    this.throwIfCanceled()
 
     if (this.constrainedOrdering == null) {
       this.CalculateAnchorsAndYPositions(layerArrays)

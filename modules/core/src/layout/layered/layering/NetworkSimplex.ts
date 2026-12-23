@@ -640,6 +640,7 @@ export class NetworkSimplex implements LayerCalculator {
 
       let leaveEnter: {leaving: NetworkEdge; entering: NetworkEdge}
       while ((leaveEnter = this.leaveEnterEdge()) != null) {
+        if (this.networkCancelToken != null) this.networkCancelToken.throwIfCanceled()
         this.exchange(leaveEnter.leaving, leaveEnter.entering)
       }
 
