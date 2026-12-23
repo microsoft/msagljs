@@ -43,3 +43,8 @@ the two WebGL demos.
   short label; **hovering a node** shows a rich citation tooltip with the full title,
   authors, venue, year and citation count. Use the top-bar search to find papers by
   author or title.
+
+- 🎬 [**Interactive tour**](https://microsoft.github.io/msagljs/cracktro/)
+  — a slide deck that runs every layout and edge-routing feature live in the browser:
+  Sugiyama, Pivot MDS, IPSepCola, splines, rectilinear, bundling, sleeve routing and more.
+  Use the arrow keys to move between slides.

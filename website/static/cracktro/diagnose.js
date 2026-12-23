@@ -677,7 +677,9 @@
           // layout overflow, not glyph ink: descenders and tight line-heights are not defects
           const h = /** @type {HTMLElement} */ (el);
           const box = el.getBoundingClientRect(), slack = parseFloat(s.fontSize) * 0.25;
-          const spill = Math.max(h.scrollWidth - h.clientWidth, (raw.bottom - box.bottom) / sb.sx - slack);
+          // SVG text has no layout box to overflow, and Chrome skews its scroll metrics (e.g. with text-anchor: middle)
+          const scrollSpill = el.namespaceURI === "http://www.w3.org/2000/svg" ? 0 : h.scrollWidth - h.clientWidth;
+          const spill = Math.max(scrollSpill, (raw.bottom - box.bottom) / sb.sx - slack);
           if (spill > 2 && !anyMotion(el)) add({ kind: "text-overflow", severity: settled ? "error" : "warning", element: eid(el), text: text.slice(0, 40), spill: round(spill), source: site(el), hint: "text spills out of its box; shorten it, reduce font-size or let the box grow" });
         }
         if (text) {
