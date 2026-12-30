@@ -113,6 +113,7 @@ export class BundlingSettings {
     this.inkImportance = value
   }
 
+  /** backing field of EdgeSeparation; prefer the PascalCase accessor, which matches the rest of the settings API */
   edgeSeparation: number = BundlingSettings.DefaultEdgeSeparation
 
   /** default edge separation */

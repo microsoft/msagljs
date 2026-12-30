@@ -18,6 +18,7 @@ import {routeSleeveEdges} from '../../routing/sleeveRouter'
 import {EdgeRoutingMode} from '../../routing/EdgeRoutingMode'
 import {getEdgeRoutingSettingsFromAncestorsOrDefault} from '../driver'
 import {Assert} from '../../utils/assert'
+import {debugLog} from '../../utils/debugLog'
 //import {RTree} from 'hilbert-rtree/build'
 
 /** Represents a part of the curve containing in a tile.
@@ -1041,7 +1042,7 @@ export class TileMap {
    */
 
   private subdivideLevel(z: number, baseElements: number, maxElements: number): {stop: boolean; aborted: boolean} {
-    console.log('subdivideLevel', z)
+    debugLog('subdivideLevel', z)
     const tilesInRow = Math.pow(2, z)
     this.levels[z] = new IntPairMap<Tile>()
     /** the width and the height of z-th level tile */
@@ -1050,13 +1051,13 @@ export class TileMap {
       return {stop: true, aborted: true}
     }
     if (subRes.allTilesAreSmall) {
-      console.log('done subdividing at level', z, 'because each tile contains less than', this.tileCapacity)
+      debugLog('done subdividing at level', z, 'because each tile contains less than', this.tileCapacity)
       return {stop: true, aborted: false}
     }
     const {w, h} = this.getWHOnLevel(z)
 
     if (w <= this.minTileSize.width && h <= this.minTileSize.height) {
-      console.log('done subdividing at level', z, ' because of tile size = ', w, h, 'is less than ', this.minTileSize)
+      debugLog('done subdividing at level', z, ' because of tile size = ', w, h, 'is less than ', this.minTileSize)
       return {stop: true, aborted: false}
     }
     return {stop: false, aborted: false}
@@ -1086,7 +1087,7 @@ export class TileMap {
       allTilesAreSmall &&= res.allSmall
       levelElements += res.addedElements
       if (baseElements + levelElements > maxElements) {
-        console.log(
+        debugLog(
           'aborting level',
           z,
           'mid-build: total elements would exceed budget at',
@@ -1098,7 +1099,7 @@ export class TileMap {
       }
     }
     this.removeEmptyTiles(z)
-    console.log('generated', this.levels[z].size, 'tiles')
+    debugLog('generated', this.levels[z].size, 'tiles')
     return {allTilesAreSmall, aborted: false}
   }
 

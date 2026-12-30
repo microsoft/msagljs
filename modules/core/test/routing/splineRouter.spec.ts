@@ -25,6 +25,8 @@ import {
   SugiyamaLayoutSettings,
   layoutGraphWithMds,
   layoutGraphWithSugiayma,
+  setDebugLogging,
+  isDebugLoggingEnabled,
 } from '@msagl/core'
 import {ArrowTypeEnum, DrawingEdge, DrawingGraph, DrawingNode, ShapeEnum} from '@msagl/drawing'
 import * as fs from 'fs'
@@ -969,4 +971,30 @@ test('hierarchy test 1', () => {
   sr.run()
 
   SvgDebugWriter.writeGeomGraph('./tmp/hierarchy_test_1.svg', gg)
+})
+
+test('SplineRouter prints nothing unless debug logging is enabled', () => {
+  const g = new Graph('g')
+  const gg = new GeomGraph(g)
+  const nodes = ['a', 'b', 'c'].map((id, i) => {
+    const n = new Node(id)
+    g.addNode(n)
+    new GeomNode(n).boundaryCurve = CurveFactory.mkRectangleWithRoundedCorners(40, 20, 3, 3, new Point(i * 100, (i % 2) * 60))
+    return n
+  })
+  new GeomEdge(new Edge(nodes[0], nodes[1]))
+  new GeomEdge(new Edge(nodes[0], nodes[2]))
+  const spies = (['log', 'time', 'timeEnd'] as const).map((m) => jest.spyOn(console, m).mockImplementation(() => {}))
+  try {
+    expect(isDebugLoggingEnabled()).toBe(false)
+    new SplineRouter(gg, Array.from(gg.deepEdges)).run()
+    for (const s of spies) expect(s).not.toHaveBeenCalled()
+
+    setDebugLogging(true)
+    new SplineRouter(gg, Array.from(gg.deepEdges)).run()
+    expect(spies[1]).toHaveBeenCalledWith('SplineRouter')
+  } finally {
+    setDebugLogging(false)
+    for (const s of spies) s.mockRestore()
+  }
 })

@@ -5,6 +5,7 @@ import {Cdt} from '../ConstrainedDelaunayTriangulation/Cdt'
 import {CdtEdge, CdtEdge as Ed} from '../ConstrainedDelaunayTriangulation/CdtEdge'
 import {CdtSite} from '../ConstrainedDelaunayTriangulation/CdtSite'
 import {CdtTriangle as Tr} from '../ConstrainedDelaunayTriangulation/CdtTriangle'
+import {debugLog} from '../../utils/debugLog'
 // import {DebugCurve, writeDebugCurves} from '../../math/geometry/debugCurve'
 /** Optimize path locally, without changing its topology.
  * The obstacles are represented by constrained edges of cdd, the Delaunay triangulation.
@@ -81,7 +82,7 @@ export class PathOptimizer {
       // The local CDT contains the polyline endpoints only up to numerical
       // tolerance; on degenerate input no triangle strictly contains
       // poly.start. Leave this.poly unchanged and bail out.
-      console.log('failed to create sleeve (no source triangle)')
+      debugLog('failed to create sleeve (no source triangle)')
       return
     }
     const sleeve: FrontEdge[] = this.getSleeve(sourceTriangle)
@@ -89,7 +90,7 @@ export class PathOptimizer {
       // this.poly remains unchanged in this case
       // in one case the original polyline was crossing a wrong obstacle and it caused the peremiter polyline
       // not having the end inside
-      console.log('failed to create sleeve')
+      debugLog('failed to create sleeve')
       return
     }
     if (sleeve.length == 0) {

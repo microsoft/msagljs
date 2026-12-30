@@ -106,6 +106,7 @@ function figureOutSettings(geomGraph: GeomGraph): any {
   return directed ? new SugiyamaLayoutSettings() : new IPsepColaSetting()
 }
 function layoutEngine(geomGraph: GeomGraph, cancelToken: CancelToken, edgeLenght: (e: GeomEdge) => number = () => 1) {
+  if (cancelToken != null) cancelToken.throwIfCanceled()
   createSettingsIfNeeded(geomGraph)
   if (geomGraph.layoutSettings instanceof SugiyamaLayoutSettings) {
     const ll = new LayeredLayout(geomGraph, <SugiyamaLayoutSettings>geomGraph.layoutSettings, cancelToken)
@@ -114,7 +115,7 @@ function layoutEngine(geomGraph: GeomGraph, cancelToken: CancelToken, edgeLenght
     const pivotMds = new PivotMDS(geomGraph, cancelToken, edgeLenght, <MdsLayoutSettings>geomGraph.layoutSettings)
     pivotMds.run()
   } else if (geomGraph.layoutSettings instanceof IPsepColaSetting) {
-    const layout = new InitialLayout(geomGraph, geomGraph.layoutSettings)
+    const layout = new InitialLayout(geomGraph, geomGraph.layoutSettings, cancelToken)
     layout.SingleComponent = true
     layout.run()
   } else {
@@ -185,22 +186,26 @@ export function layoutGeomGraphDetailed(
     requireLabelPositioning(geomG)
   }
   const removedEdges = removeEdgesLeadingOutOfGraphOrCollapsingToSelfEdges()
+  let liftedEdges: Array<[GeomEdge, Edge]> = []
+  let connectedGraphs: GeomGraph[] = []
+  try {
+    layoutShallowSubgraphs(geomG)
+    liftedEdges = createLiftedEdges(geomG.graph)
+    connectedGraphs = getConnectedComponents(geomG)
+    layoutComps()
+  } finally {
+    // restore the graph structure, even when the layout has been canceled
+    liftedEdges.forEach((e) => {
+      e[0].edge.remove()
+      e[1].add()
+    })
+    // restore the parent
+    connectedGraphs.forEach((g) => {
+      for (const n of g.graph.shallowNodes) n.parent = geomG.graph
+    })
 
-  layoutShallowSubgraphs(geomG)
-  const liftedEdges = createLiftedEdges(geomG.graph)
-  const connectedGraphs: GeomGraph[] = getConnectedComponents(geomG)
-  layoutComps()
-
-  liftedEdges.forEach((e) => {
-    e[0].edge.remove()
-    e[1].add()
-  })
-  // restore the parent
-  connectedGraphs.forEach((g) => {
-    for (const n of g.graph.shallowNodes) n.parent = geomG.graph
-  })
-
-  removedEdges.forEach((e) => e.add())
+    removedEdges.forEach((e) => e.add())
+  }
   //the final touches
   if (geomG.graph.parent == null) {
     //console.timeEnd('layout')

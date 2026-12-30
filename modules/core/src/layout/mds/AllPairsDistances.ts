@@ -1,6 +1,6 @@
 ﻿import {GeomGraph} from '../core/geomGraph'
 import {Algorithm} from '../../utils/algorithm'
-import {SingleSourceDistances} from './SingleSourceDistances'
+import {ShallowNodeDistances} from './SingleSourceDistances'
 
 import {GeomEdge} from '../core/geomEdge'
 import {IGeomGraph} from '../initialLayout/iGeomGraph'
@@ -28,13 +28,10 @@ export class AllPairsDistances extends Algorithm {
 
   // Executes the algorithm.
   run() {
-    this.result = new Array<number[]>(this.graph.shallowNodeCount)
-    let i = 0
-    for (const source of this.graph.shallowNodes) {
-      const distances: SingleSourceDistances = new SingleSourceDistances(this.graph, source, this.length)
-      distances.run()
-      this.Result[i++] = distances.Result
-    }
+    const distances = new ShallowNodeDistances(this.graph, this.length)
+    const n = distances.nodes.length
+    this.result = new Array<number[]>(n)
+    for (let i = 0; i < n; i++) this.result[i] = distances.distancesFrom(i)
   }
 
   // Computes the "stress" of the current layout of the given graph:

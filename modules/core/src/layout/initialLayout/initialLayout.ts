@@ -9,6 +9,7 @@ import {LayoutAlgorithmHelpers} from './layoutAlgorithmHelpers'
 import {GTreeOverlapRemoval} from '../gTreeOverlapRemoval/gTreeOverlapRemoval'
 import {GeomGraph} from '../core/geomGraph'
 import {MdsLayoutSettings} from '../mds/mDSLayoutSettings'
+import {CancelToken} from '../../utils/cancelToken'
 
 //  Methods for obtaining an initial layout of a graph using various means.
 
@@ -30,8 +31,8 @@ export class InitialLayout extends Algorithm {
   //  individually.  Finally, a simple packing is applied.
   //  ratio as close as possible to the PackingAspectRatio property (not currently used).
 
-  public constructor(graph: GeomGraph, settings: IPsepColaSetting) {
-    super(null)
+  public constructor(graph: GeomGraph, settings: IPsepColaSetting, cancelToken: CancelToken = null) {
+    super(cancelToken)
     this.graph = graph
     this.settings = IPsepColaSetting.ctorClone(settings)
     this.settings.ApplyForces = true
@@ -86,6 +87,7 @@ export class InitialLayout extends Algorithm {
       }
 
       const fil: IPsepCola = new IPsepCola(component, this.settings, this.settings.MinConstraintLevel)
+      fil.cancelToken = this.cancelToken
       //Assert.assert(this.settings.Iterations == 0)
       for (const level of this.GetConstraintLevels(component)) {
         if (level > this.settings.MaxConstraintLevel) {

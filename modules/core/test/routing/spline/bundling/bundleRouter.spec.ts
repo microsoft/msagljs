@@ -13,6 +13,9 @@ import {
   Graph,
   Edge,
   GeomEdge,
+  Arrowhead,
+  CancelToken,
+  layoutGeomGraph,
 } from '../../../../src'
 import {GeomObject} from '../../../../src/layout/core/geomObject'
 import {BundlingSettings} from '../../../../src/routing/BundlingSettings'
@@ -330,3 +333,38 @@ function boxesIntersect(nodes: GeomNode[]): boolean {
   }
   return false
 }
+
+test('bundling routes all edges when the padded node boundaries overlap', () => {
+  for (const padding of [2, 12, 24]) {
+    const g = new Graph()
+    const gg = new GeomGraph(g)
+    const nodes = ['a', 'b', 'c', 'd'].map((id) => {
+      const n = g.addNode(new Node(id))
+      new GeomNode(n).boundaryCurve = CurveFactory.mkRectangleWithRoundedCorners(100, 40, 4, 4, new Point(0, 0))
+      return n
+    })
+    const edges = [
+      [0, 2],
+      [1, 2],
+      [0, 3],
+      [1, 3],
+    ].map(([s, t]) => {
+      const ge = new GeomEdge(new Edge(nodes[s], nodes[t]))
+      ge.targetArrowhead = new Arrowhead()
+      return ge
+    })
+    const settings = new SugiyamaLayoutSettings()
+    settings.commonSettings.NodeSeparation = 20 // with padding > NodeSeparation / 2 the padded boundaries overlap
+    settings.edgeRoutingSettings.EdgeRoutingMode = EdgeRoutingMode.SplineBundling
+    settings.edgeRoutingSettings.Padding = padding
+    gg.layoutSettings = settings
+    layoutGeomGraph(gg, new CancelToken())
+    for (const e of edges) {
+      expect(e.curve).toBeDefined()
+      expect(e.curve).not.toBeNull()
+      const box = e.source.boundingBox.clone()
+      box.pad(padding + 1)
+      expect(box.contains(e.curve.start)).toBe(true)
+    }
+  }
+})

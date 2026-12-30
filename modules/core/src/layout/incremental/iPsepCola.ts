@@ -485,6 +485,7 @@ export class IPsepCola extends Algorithm {
     }
     //this.StartListenToLocalProgress(this.settings.MinorIterations);
     for (let i = 0; i < this.settings.MinorIterations; i++) {
+      this.throwIfCanceled()
       const d2 = this.settings.RungeKuttaIntegration ? this.RungeKuttaIntegration() : this.VerletIntegration()
       if (d2 < this.settings.DisplacementThreshold || this.settings.Iterations > this.settings.MaxIterations) {
         this.settings.Converged = true

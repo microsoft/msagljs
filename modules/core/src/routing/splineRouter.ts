@@ -42,6 +42,7 @@ import {getEdgeRoutingSettingsFromAncestorsOrDefault} from '../layout/driver'
 import {PointPair} from '../math/geometry/pointPair'
 import {MultiEdgeRouter} from './MultiEdgeRouter'
 import {BundleRouter} from './spline/bundling/BundleRouter'
+import {BundlingStatus} from './spline/bundling/BundlingStatus'
 import {SdShortestPath} from './spline/bundling/SdShortestPath'
 import {Cdt, createCDTOnPolylineRectNode} from './ConstrainedDelaunayTriangulation/Cdt'
 import {CdtEdge} from './ConstrainedDelaunayTriangulation/CdtEdge'
@@ -53,6 +54,7 @@ import {Node} from '..'
 import {edgeNodesBelongToSet} from '../structs/graph'
 import {initRandom} from '../utils/random'
 import {RelativeShape} from './RelativeShape'
+import {debugLog, debugTime, debugTimeEnd} from '../utils/debugLog'
 
 /**  routing edges around shapes */
 export class SplineRouter extends Algorithm {
@@ -100,6 +102,8 @@ export class SplineRouter extends Algorithm {
   looseRoot: Shape
 
   BundlingSettings: BundlingSettings
+  /** the status of the last bundled routing; when it is not Success the edges were routed without bundling */
+  bundlingStatus: BundlingStatus = BundlingStatus.Success
   enterableLoose: Map<GeomEdge, Set<Polyline>>
   enterableTight: Map<GeomEdge, Set<Polyline>>
 
@@ -194,7 +198,7 @@ export class SplineRouter extends Algorithm {
     if (this.geomGraph.isEmpty()) {
       return
     }
-    console.time('SplineRouter')
+    debugTime('SplineRouter')
 
     const obstacles = ShapeCreator.GetShapes(this.geomGraph, this.edges)
     if (
@@ -210,7 +214,7 @@ export class SplineRouter extends Algorithm {
     this.GetOrCreateRoot()
     this.RouteOnRoot()
     this.RemoveRoot()
-    console.timeEnd('SplineRouter')
+    debugTimeEnd('SplineRouter')
   }
 
   /** Uses the existing routes and optimizing them only to avoid 'activeNodes'.   */
@@ -388,16 +392,20 @@ export class SplineRouter extends Algorithm {
   RouteOnVisGraph() {
     this.ancestorSets = SplineRouter.GetAncestorSetsMap(Array.from(this.root.Descendants()))
     if (this.BundlingSettings == null) {
-      const edgeGroups = this.GroupEdgesByPassport()
-      for (let i = 0; i < edgeGroups.length; i++) {
-        const edgeGroup = edgeGroups[i]
-        const passport = edgeGroup.passport
-        const obstacleShapes: Set<Shape> = this.GetObstaclesFromPassport(passport)
-        const interactiveEdgeRouter = this.CreateInteractiveEdgeRouter(Array.from(obstacleShapes))
-        this.RouteEdgesWithTheSamePassport(edgeGroup, interactiveEdgeRouter, obstacleShapes)
-      }
+      this.RouteEdgesWithoutBundling()
     } else {
       this.RouteBundles()
+    }
+  }
+
+  private RouteEdgesWithoutBundling() {
+    const edgeGroups = this.GroupEdgesByPassport()
+    for (let i = 0; i < edgeGroups.length; i++) {
+      const edgeGroup = edgeGroups[i]
+      const passport = edgeGroup.passport
+      const obstacleShapes: Set<Shape> = this.GetObstaclesFromPassport(passport)
+      const interactiveEdgeRouter = this.CreateInteractiveEdgeRouter(Array.from(obstacleShapes))
+      this.RouteEdgesWithTheSamePassport(edgeGroup, interactiveEdgeRouter, obstacleShapes)
     }
   }
 
@@ -487,7 +495,7 @@ export class SplineRouter extends Algorithm {
       const cdtOnLooseObstacles = this.getCdtFromPassport(obstacleShapes)
       interactiveEdgeRouter.pathOptimizer.setCdt(cdtOnLooseObstacles)
     } catch (e: any) {
-      console.log(e)
+      debugLog(e)
       interactiveEdgeRouter.pathOptimizer.setCdt(null)
     }
     if (this.RouteMultiEdgesAsBundles) {
@@ -518,7 +526,7 @@ export class SplineRouter extends Algorithm {
       interactiveEdgeRouter.rerouteEdge(edge)
       Arrowhead.trimSplineAndCalculateArrowheadsII(edge, edge.sourcePort.Curve, edge.targetPort.Curve, edge.curve, false)
     } catch (e: any) {
-      console.log('failed')
+      debugLog('failed to reroute edge', e)
       // It is fine for reroute to fail
       // Just do nothing in this case: the edge will remain unchanged.
       // this happens when the polyline corresponding to the edge is crossing a loose polyline, passinge too close to a node.
@@ -758,6 +766,11 @@ export class SplineRouter extends Algorithm {
       (port) => this.LoosePolyOfOriginalShape(this.portsToShapes.get(port)),
     )
     bundleRouter.run()
+    this.bundlingStatus = bundleRouter.Status
+    if (bundleRouter.Status !== BundlingStatus.Success) {
+      // bundling is impossible with these obstacles: do not leave the edges without curves
+      this.RouteEdgesWithoutBundling()
+    }
   }
 
   CreateTheMapToParentLooseShapes(shape: Shape, loosePolylinesToLooseParentShapeMap: Map<ICurve, Shape>) {
@@ -838,9 +851,10 @@ export class SplineRouter extends Algorithm {
   }
 
   GetTightHierarchy(): RectangleNode<Polyline, Point> {
-    return CreateRectNodeOnArrayOfRectNodes(
-      Array.from(this.shapesToTightLooseCouples.values()).map((tl) => mkRectangleNode(tl.TightPolyline, tl.TightPolyline.boundingBox)),
-    )
+    // several shapes share a tight polyline when their padded boundaries overlap and were merged
+    const tightPolylines = new Set<Polyline>()
+    for (const tl of this.shapesToTightLooseCouples.values()) tightPolylines.add(tl.TightPolyline)
+    return CreateRectNodeOnArrayOfRectNodes(Array.from(tightPolylines).map((p) => mkRectangleNode(p, p.boundingBox)))
   }
 
   GetLooseHierarchy(): RectangleNode<Polyline, Point> {

@@ -92,3 +92,22 @@ test('ss distances with decrease', () => {
   expect(closeDistEps(res[2], 0.3)).toBe(true)
   expect(res[3]).toBe(1)
 })
+
+test('ss distances to an unreachable node are infinite', () => {
+  const graph = new Graph()
+  const a = new Node('a')
+  const b = new Node('b')
+  const c = new Node('c')
+  graph.addNode(a)
+  graph.addNode(b)
+  graph.addNode(c)
+  new Edge(b, a)
+  const geomGraph = createGeometry(
+    graph,
+    () => CurveFactory.createRectangle(10, 10, new Point(0, 0)),
+    () => null,
+  )
+  const ss = new SingleSourceDistances(geomGraph, <GeomNode>GeomObject.getGeom(a), () => 2)
+  ss.run()
+  expect(ss.Result).toEqual([0, 2, Number.POSITIVE_INFINITY])
+})

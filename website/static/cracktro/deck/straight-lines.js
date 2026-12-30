@@ -21,7 +21,7 @@ layoutGeomGraph(geom)  // see the ms below`;
         variants: [
           { label: "Straight · 14 nodes", note: "A small graph: clean, with no visible crossings through nodes.", code: code(14, "StraightLine"), spec: s => Object.assign(graph(14, s), { routing: "straight" }) },
           { label: "Straight · 90 nodes", note: "Ninety nodes: routing still takes almost no time.", code: code(90, "StraightLine"), spec: s => Object.assign(graph(90, s), { routing: "straight" }) },
-          { label: "Splines · 90 nodes", note: "The same 90 nodes with splines. Read the extra milliseconds that obstacle avoidance costs.", code: code(90, "Spline"), spec: s => Object.assign(graph(90, s), { routing: "spline" }) },
+          { label: "Splines · 90 nodes", note: "Splines on the same 90 nodes: read the extra milliseconds.", code: code(90, "Spline"), spec: s => Object.assign(graph(90, s), { routing: "spline" }) },
         ],
       }),
       {

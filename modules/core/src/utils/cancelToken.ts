@@ -1,7 +1,8 @@
 // a place holder for the cancelled flag
 export class CancelToken {
+  /** throws an Error if the token has been canceled */
   throwIfCanceled() {
-    throw new Error('Algorithm was cancelled')
+    if (this.canceled) throw new Error('Algorithm was cancelled')
   }
   canceled_: boolean
 

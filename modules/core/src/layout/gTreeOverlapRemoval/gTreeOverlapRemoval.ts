@@ -1,4 +1,4 @@
-import {Random} from 'reliable-random'
+import {Random} from '../../utils/random'
 import {GeomConstants} from '../../math/geometry/geomConstants'
 import {Point} from '../../math/geometry/point'
 import {Size, Rectangle} from '../../math/geometry/rectangle'

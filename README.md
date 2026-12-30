@@ -5,6 +5,7 @@
 `MSAGLJS` is a JavaScript implementation of advanced graph layout algorithms.
 
 - [Read the documentation](https://microsoft.github.io/msagljs/)
+- [Take the interactive tour](https://microsoft.github.io/msagljs/cracktro/) — a slide deck that runs every layout and edge-routing feature live in the browser
 
 ## Agent Skill
 

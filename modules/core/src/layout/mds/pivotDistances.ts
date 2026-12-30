@@ -2,7 +2,7 @@
 import {GeomEdge} from '../core/geomEdge'
 import {GeomGraph} from '../core/geomGraph'
 import {IGeomGraph} from '../initialLayout/iGeomGraph'
-import {SingleSourceDistances} from './SingleSourceDistances'
+import {ShallowNodeDistances} from './SingleSourceDistances'
 // An algorithm for computing the distances between a selected set of nodes and all nodes.
 export class PivotDistances extends Algorithm {
   private graph: IGeomGraph
@@ -27,15 +27,13 @@ export class PivotDistances extends Algorithm {
   // Executes the algorithm.
   run() {
     this.result = new Array(this.pivotArray.length)
-    const nodes = Array.from(this.graph.shallowNodes)
-    const min = new Array(this.graph.shallowNodeCount).fill(Number.POSITIVE_INFINITY)
+    const distances = new ShallowNodeDistances(this.graph, this.length)
+    const min = new Array(distances.nodes.length).fill(Number.POSITIVE_INFINITY)
 
-    let pivot = nodes[0]
+    let pivot = 0
     this.pivotArray[0] = 0
     for (let i = 0; ; i++) {
-      const ssd = new SingleSourceDistances(this.graph, pivot, this.length)
-      ssd.run()
-      this.Result[i] = ssd.Result
+      this.Result[i] = distances.distancesFrom(pivot)
       if (i + 1 < this.pivotArray.length) {
         // looking for the next pivot
         let argmax = 0
@@ -46,7 +44,7 @@ export class PivotDistances extends Algorithm {
           }
         }
 
-        pivot = nodes[argmax]
+        pivot = argmax
         this.pivotArray[i + 1] = argmax
       } else {
         break

@@ -1,6 +1,6 @@
 {
   "name": "@msagl/core",
-  "version": "1.1.24",
+  "version": "1.1.28",
   "description": "MSAGL in JavaScript",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -25,7 +25,6 @@
   },
   "dependencies": {
     "queue-typescript": "^1.0.1",
-    "reliable-random": "^0.0.1",
     "stack-typescript": "^1.0.4",
     "typescript-string-operations": "^1.4.1"
   },
