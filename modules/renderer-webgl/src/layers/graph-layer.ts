@@ -1,4 +1,4 @@
-import {CompositeLayer, LayersList, GetPickingInfoParams, UpdateParameters} from '@deck.gl/core/typed'
+import {CompositeLayer, DefaultProps, LayersList, GetPickingInfoParams, UpdateParameters} from '@deck.gl/core/typed'
 import {TextLayer, TextLayerProps} from '@deck.gl/layers/typed'
 import {GeomNode, TileData, TileMap, Edge} from '@msagl/core'
 import {Matrix4} from '@math.gl/core'
@@ -19,8 +19,13 @@ type GraphLayerProps = TextLayerProps<GeomNode> & {
   levelIndex?: number
 }
 
+type GraphLayerDefaultProps = typeof TextLayer.defaultProps &
+  DefaultProps<{resolution: number; fontSize: number}> & {
+    highlighter: {type: 'object'}
+  }
+
 export default class GraphLayer extends CompositeLayer<GraphLayerProps> {
-  static defaultProps = {
+  static defaultProps: GraphLayerDefaultProps = {
     ...TextLayer.defaultProps,
     resolution: {type: 'number', value: 1},
     highlighter: {type: 'object'},
