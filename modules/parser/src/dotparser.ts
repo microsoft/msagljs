@@ -776,8 +776,8 @@ function* stylesEnumFromString(str: string): IterableIterator<StyleEnum> {
   }
 }
 function shapeEnumFromString(t: string): ShapeEnum {
-  const typedStyleString = t.toLowerCase() as keyof typeof ShapeEnum
-  return ShapeEnum[typedStyleString]
+  if (/^\d+$/.test(t)) return Number(t) // Legacy graphToJSON output.
+  return ShapeEnum[t as keyof typeof ShapeEnum] ?? ShapeEnum[t.toLowerCase() as keyof typeof ShapeEnum]
 }
 function parseFloatTuple(str: string): [number, number] {
   const p = str.split(',')
@@ -867,9 +867,8 @@ function edgeStmt(edge: Edge): EdgeStmt {
 function createChildren(graph: Graph, nodeLevels: Map<string, number>): Array<Stmt> {
   const idToStmt = new Map<string, Stmt>()
   const children: Stmt[] = []
-  const geomGraph = GeomGraph.getGeom(graph)
-  if (geomGraph) {
-    const attrs = Array.from(getGeomGraphAttrList(geomGraph))
+  const attrs = Array.from(getGraphAttrs(graph))
+  if (attrs.length) {
     children.push({type: 'attr_stmt', target: 'graph', attr_list: attrs})
   }
   addDefaultNodeStmt(children, graph)
@@ -939,7 +938,7 @@ function getNodeStatement(node: Node): NodeStmt | Subgraph {
       attr_list: Array.from(getNodeAttrList(node)),
     }
   } else {
-    const attr_list = Array.from(getGeomGraphAttrList(GeomGraph.getGeom(node) as GeomGraph))
+    const attr_list = Array.from(getGraphAttrs(node))
     const children = []
     const attr_stmt: AttrStmt = {type: 'attr_stmt', target: 'graph', attr_list: attr_list}
     children.push(attr_stmt)
@@ -994,8 +993,8 @@ function* attrIter(drObj: DrawingObject): IterableIterator<Attr> {
   if (drObj.penwidth && drObj.penwidth !== 1) {
     yield {type: 'attr', id: 'penwidth', eq: drObj.penwidth.toString()}
   }
-  if (drObj.rankdir) {
-    yield {type: 'attr', id: 'rankdir', eq: drObj.rankdir.toString()}
+  if (drObj.rankdir != null) {
+    yield {type: 'attr', id: 'rankdir', eq: LayerDirectionEnum[drObj.rankdir]}
   }
   if (drObj.fontname && drObj.fontname !== DrawingObject.defaultLabelFontName) {
     yield {type: 'attr', id: 'fontname', eq: drObj.fontname}
@@ -1012,14 +1011,17 @@ function* attrIter(drObj: DrawingObject): IterableIterator<Attr> {
   if (drObj.ranksep) {
     yield {type: 'attr', id: 'ranksep', eq: drObj.ranksep.toString()}
   }
-  if (drObj.arrowtail) {
+  if (drObj.arrowtail != null) {
     yield {type: 'attr', id: 'arrowtail', eq: ArrowTypeEnum[drObj.arrowtail]}
   }
-  if (drObj.arrowhead) {
+  if (drObj.arrowhead != null) {
     yield {type: 'attr', id: 'arrowhead', eq: ArrowTypeEnum[drObj.arrowhead]}
   }
-  if (drObj.ordering) {
-    yield {type: 'attr', id: 'ordering', eq: drObj.ordering.toString()}
+  if (drObj.dir != null) {
+    yield {type: 'attr', id: 'dir', eq: DirTypeEnum[drObj.dir]}
+  }
+  if (drObj.ordering != null) {
+    yield {type: 'attr', id: 'ordering', eq: OrderingEnum[drObj.ordering]}
   }
   if (drObj.bgcolor) {
     yield {type: 'attr', id: 'bgcolor', eq: colorAttributeValue(drObj.bgcolor)}
@@ -1046,8 +1048,8 @@ function* attrIter(drObj: DrawingObject): IterableIterator<Attr> {
     yield {type: 'attr', id: 'measuredTextSize', eq: JSON.stringify(drObj.measuredTextSize)}
   }
   if (drObj instanceof DrawingNode) {
-    if (drObj.shape && drObj.shape !== ShapeEnum.box) {
-      yield {type: 'attr', id: 'shape', eq: drObj.shape.toString()}
+    if (drObj.shape != null) {
+      yield {type: 'attr', id: 'shape', eq: ShapeEnum[drObj.shape]}
     }
     if (drObj.xRad && drObj.xRad !== 3) {
       yield {type: 'attr', id: 'xRad', eq: drObj.xRad.toString()}
@@ -1132,6 +1134,12 @@ function addDefaultNodeStmt(children: Stmt[], graph: Graph) {
   if (defaultDrawingNode) {
     children.push({type: 'attr_stmt', target: 'node', attr_list: Array.from(attrIter(defaultDrawingNode))})
   }
+}
+
+function* getGraphAttrs(graph: Graph): IterableIterator<Attr> {
+  yield* getGeomGraphAttrList(GeomGraph.getGeom(graph))
+  const drawingGraph = DrawingGraph.getDrawingGraph(graph)
+  if (drawingGraph) yield* attrIter(drawingGraph)
 }
 
 function* getGeomGraphAttrList(geomGraph: GeomGraph): IterableIterator<Attr> {
