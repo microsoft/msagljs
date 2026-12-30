@@ -141,3 +141,14 @@ function circlePoints(numOfPoints: number, radius: number, center: Point) {
   }
   return pts
 }
+
+test('the vertex furthest from the bisector is found from every closest vertex', () => {
+  const n = 10
+  const points = Array.from({length: n}, (_, i) => new Point(1, 0).rotate((-2 * Math.PI * i) / n)) // clockwise
+  const polygon = Polygon.mkFromPoints(points)
+  for (let closest = 0; closest < n; closest++) {
+    const pivot = points[closest].mul(2)
+    const ray = points[closest].rotate(Math.PI / 2)
+    expect(polygon.FindTheFurthestVertexFromBisector(closest, closest, pivot, ray)).toBe((closest + n / 2) % n)
+  }
+})

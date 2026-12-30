@@ -432,6 +432,25 @@ function parseAttrs(o: any, entity: Entity) {
   parseAttrOnDrawingObj(entity, drawingObj, o)
 }
 
+function copyNodeDefaults(defaults: DrawingObject, target: DrawingNode) {
+  DrawingObject.copyValidFields(defaults, target)
+  if (defaults instanceof DrawingNode && defaults.shape != null) target.shape = defaults.shape
+}
+
+function cloneNodeDefaults(defaults: DrawingObject): DrawingNode {
+  if (defaults == null) return undefined
+  const ret = new DrawingNode(null)
+  copyNodeDefaults(defaults, ret)
+  return ret
+}
+
+/** A subgraph starts with the node defaults that its parent has at this point. */
+function newDrawingSubgraph(subgraph: Graph, parent: Graph): DrawingGraph {
+  const ret = new DrawingGraph(subgraph)
+  ret.defaultNodeObject = cloneNodeDefaults(DrawingGraph.getDrawingGraph(parent).defaultNodeObject)
+  return ret
+}
+
 class DotParser {
   ast: JSONGraph[]
   graph: Graph
@@ -529,7 +548,7 @@ class DotParser {
       const dn = new DrawingNode(n)
       dn.labelText = id
       const drGr = DrawingGraph.getDrawingObj(g) as DrawingGraph
-      DrawingObject.copyValidFields(drGr.defaultNodeObject, dn)
+      copyNodeDefaults(drGr.defaultNodeObject, dn)
     } else if (underSubgraph) {
       // if the node is under a subgraph - change its parent to the subgraph
       setNewParent(g, n)
@@ -584,7 +603,7 @@ class DotParser {
           const subg = new Graph(ch.id.toString())
           graph.addNode(subg)
           this.nodeMap.set(subg.id, subg)
-          const sdg = new DrawingGraph(subg)
+          const sdg = newDrawingSubgraph(subg, graph)
           this.parseUnderGraph(ch.children, subg, directed, true)
           ret.push(sdg.graph)
           if (subg.isEmpty) {
@@ -624,7 +643,7 @@ class DotParser {
               const subg = new Graph(o.id.toString())
               this.nodeMap.set(o.id.toString(), subg)
               graph.addNode(subg)
-              new DrawingGraph(subg)
+              newDrawingSubgraph(subg, graph)
               this.parseUnderGraph(o.children, subg, directed, true)
               if (subg.isEmpty()) {
                 graph.remove(subg)
@@ -676,6 +695,9 @@ class DotParser {
 
       case 'same': {
         const sameRank = []
+        // the node defaults set inside of the braces do not apply after them
+        const outerDefaults = dg.defaultNodeObject
+        dg.defaultNodeObject = cloneNodeDefaults(outerDefaults)
         for (let i = 1; i < o.children.length; i++) {
           const c = o.children[i]
           if (c.type === 'node_stmt') {
@@ -690,6 +712,7 @@ class DotParser {
             }
           }
         }
+        dg.defaultNodeObject = outerDefaults
         dg.graphVisData.sameRanks.push(sameRank)
 
         return true
