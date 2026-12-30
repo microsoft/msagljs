@@ -48,9 +48,9 @@ export class SugiyamaLayoutSettings implements ILayoutSettings {
   toJSON(): SugiyamaLayoutSettingsJSON {
     const r: SugiyamaLayoutSettingsJSON = {}
     if (this.sameRanks) r.sameRanks = this.sameRanks
-    if (this.verticalConstraints) r.verticalConstraints = this.verticalConstraints
-    if (this.horizontalConstraints) r.horizontalConstraints = this.horizontalConstraints
-    if (this.NoGainAdjacentSwapStepsBound != 5) r.horizontalConstraints = this.horizontalConstraints
+    if (!this.verticalConstraints.isEmpty) r.verticalConstraints = this.verticalConstraints
+    if (!this.horizontalConstraints.IsEmpty) r.horizontalConstraints = this.horizontalConstraints
+    if (this.NoGainAdjacentSwapStepsBound != 5) r.NoGainAdjacentSwapStepsBound = this.NoGainAdjacentSwapStepsBound
     if (this.NoGainStepsForOrderingMultiplier != 1) r.RepetitionCoefficientForOrdering = this.NoGainStepsForOrderingMultiplier
     if (this.AspectRatio) r.AspectRatio = this.AspectRatio
     if (this.MaxNumberOfPassesInOrdering != 24) r.MaxNumberOfPassesInOrdering = this.MaxNumberOfPassesInOrdering
@@ -70,18 +70,19 @@ export class SugiyamaLayoutSettings implements ILayoutSettings {
   static fromJSON(s: SugiyamaLayoutSettingsJSON): SugiyamaLayoutSettings {
     const r = new SugiyamaLayoutSettings()
     if (s.sameRanks) r.sameRanks = s.sameRanks
-    if (s.verticalConstraints) r.verticalConstraints = s.verticalConstraints
-    if (s.horizontalConstraints) r.horizontalConstraints = s.horizontalConstraints
-    if (s.NoGainAdjacentSwapStepsBound) r.horizontalConstraints = s.horizontalConstraints
-    if (s.RepetitionCoefficientForOrdering) r.NoGainStepsForOrderingMultiplier = s.RepetitionCoefficientForOrdering
+    // Constraints refer to nodes. After JSON.parse they are plain objects that the layout cannot use.
+    if (s.verticalConstraints instanceof VerticalConstraintsForSugiyama) r.verticalConstraints = s.verticalConstraints
+    if (s.horizontalConstraints instanceof HorizontalConstraintsForSugiyama) r.horizontalConstraints = s.horizontalConstraints
+    if (s.NoGainAdjacentSwapStepsBound != null) r.NoGainAdjacentSwapStepsBound = s.NoGainAdjacentSwapStepsBound
+    if (s.RepetitionCoefficientForOrdering != null) r.NoGainStepsForOrderingMultiplier = s.RepetitionCoefficientForOrdering
     if (s.AspectRatio) r.AspectRatio = s.AspectRatio
-    if (s.MaxNumberOfPassesInOrdering) r.MaxNumberOfPassesInOrdering = s.MaxNumberOfPassesInOrdering
-    if (s.BrandesThreshold) r.BrandesThreshold = s.BrandesThreshold
-    if (s.LabelCornersPreserveCoefficient) r.LabelCornersPreserveCoefficient = s.LabelCornersPreserveCoefficient
-    if (s.MinNodeHeight) r.MinNodeHeight = s.MinNodeHeight
-    if (s.MinNodeWidth) r.MinNodeWidth = r.MinNodeWidth
+    if (s.MaxNumberOfPassesInOrdering != null) r.MaxNumberOfPassesInOrdering = s.MaxNumberOfPassesInOrdering
+    if (s.BrandesThreshold != null) r.BrandesThreshold = s.BrandesThreshold
+    if (s.LabelCornersPreserveCoefficient != null) r.LabelCornersPreserveCoefficient = s.LabelCornersPreserveCoefficient
+    if (s.MinNodeHeight != null) r.MinNodeHeight = s.MinNodeHeight
+    if (s.MinNodeWidth != null) r.MinNodeWidth = s.MinNodeWidth
     if (s.SnapToGridByY) r.SnapToGridByY = s.SnapToGridByY
-    if (s.yLayerSep) r.yLayerSep = s.yLayerSep
+    if (s.yLayerSep != null) r.yLayerSep = s.yLayerSep
     if (s.transform)
       r.transform = new PlaneTransformation(
         s.transform[0][0],

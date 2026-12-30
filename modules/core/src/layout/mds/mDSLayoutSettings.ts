@@ -1,5 +1,5 @@
 import {EdgeRoutingSettings} from '../../routing/EdgeRoutingSettings'
-import {CommonLayoutSettings} from '../commonLayoutSettings'
+import {CommonLayoutSettings, CommonLayoutSettingsJSON} from '../commonLayoutSettings'
 import {ILayoutSettings} from '../iLayoutSettings'
 export type MdsLayoutSettingsJSON = {
   pivotNumber?: number
@@ -17,26 +17,34 @@ export type MdsLayoutSettingsJSON = {
   removeOverlaps?: boolean
 
   _callIterationsWithMajorizationThreshold?: number
+
+  adjustScale?: boolean
+
+  commonLayoutSettings?: CommonLayoutSettingsJSON
 }
 /** Settings for multi-dimensional scaling */
 export class MdsLayoutSettings implements ILayoutSettings {
   static fromJSON(s: MdsLayoutSettingsJSON): MdsLayoutSettings {
     const ret = new MdsLayoutSettings()
-    if (s.pivotNumber) ret.pivotNumber = s.pivotNumber
+    if (s.pivotNumber != null) ret.pivotNumber = s.pivotNumber
 
-    if (s.iterationsWithMajorization) ret.iterationsWithMajorization = s.iterationsWithMajorization
+    if (s.iterationsWithMajorization != null) ret.iterationsWithMajorization = s.iterationsWithMajorization
 
-    if (s.scaleX) ret.scaleX = s.scaleX
+    if (s.scaleX != null) ret.scaleX = s.scaleX
 
-    if (s.scaleY) ret.scaleY = s.scaleY
+    if (s.scaleY != null) ret.scaleY = s.scaleY
 
-    if (s.exponent) ret.exponent = s.exponent
+    if (s.exponent != null) ret.exponent = s.exponent
 
-    if (s.rotationAngle) ret.rotationAngle = s.rotationAngle
+    if (s.rotationAngle != null) ret.rotationAngle = s.rotationAngle
+
+    if (s.adjustScale) ret.adjustScale = s.adjustScale
+
+    if (s.commonLayoutSettings) ret.commonSettings = CommonLayoutSettings.fromJSON(s.commonLayoutSettings)
 
     if (s.removeOverlaps != undefined) ret._removeOverlaps = s.removeOverlaps
 
-    if (s._callIterationsWithMajorizationThreshold)
+    if (s._callIterationsWithMajorizationThreshold != null)
       ret._callIterationsWithMajorizationThreshold = s._callIterationsWithMajorizationThreshold
 
     return ret
@@ -54,6 +62,10 @@ export class MdsLayoutSettings implements ILayoutSettings {
     if (this.exponent != -2) ret.exponent = this.exponent
 
     if (this.rotationAngle != 0) ret.rotationAngle = this.rotationAngle
+
+    if (this.adjustScale) ret.adjustScale = this.adjustScale
+
+    ret.commonLayoutSettings = this.commonSettings.toJSON()
 
     if (!this._removeOverlaps) ret.removeOverlaps = this._removeOverlaps
 

@@ -10,10 +10,10 @@ export type CommonLayoutSettingsJSON = {
 export class CommonLayoutSettings {
   static fromJSON(s: CommonLayoutSettingsJSON): CommonLayoutSettings {
     const ret = new CommonLayoutSettings()
-    if (s.nodeSeparation != 10) {
+    if (s.nodeSeparation != null) {
       ret.nodeSeparation = s.nodeSeparation
     }
-    if (s.packingAspectRatio) {
+    if (s.packingAspectRatio != null) {
       ret.packingAspectRatio = s.packingAspectRatio
     }
     if (s.edgeRoutingSettings) {

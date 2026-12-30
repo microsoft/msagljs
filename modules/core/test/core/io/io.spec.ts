@@ -18,6 +18,7 @@ import {PlaneTransformation} from '../../../src/math/geometry/planeTransformatio
 import {MdsLayoutSettings} from '../../../src/layout/mds/mDSLayoutSettings'
 import {GeomEdge} from '../../../src/layout/core/geomEdge'
 import {GeomGraph} from '../../../src/layout/core/geomGraph'
+import {CurveFactory, Edge, GeomNode, Graph, Node} from '../../../src'
 import {DrawingEdge, DrawingGraph, DrawingNode, DrawingObject} from '@msagl/drawing'
 import {AttributeRegistry} from '../../../src/structs/attributeRegistry'
 
@@ -123,6 +124,73 @@ test('edge routing settings fromJSON edge cases and layout round-trip', () => {
     const restoredSs = SugiyamaLayoutSettings.fromJSON(JSON.parse(JSON.stringify(ss.toJSON())))
     expect(restoredSs.commonSettings.edgeRoutingSettings.EdgeRoutingMode).toBe(mode)
   }
+})
+
+/** Changes every number and boolean field of a settings object, one at a time, and checks that JSON keeps the value. */
+function checkFieldsRoundTrip<T>(create: () => T, roundTrip: (s: T) => T) {
+  const defaults = create() as any
+  const fields = Object.keys(defaults).filter((k) => typeof defaults[k] === 'number' || typeof defaults[k] === 'boolean')
+  const restoredDefaults = roundTrip(create()) as any
+  for (const field of fields) {
+    expect([field, restoredDefaults[field]]).toEqual([field, defaults[field]])
+    const values = typeof defaults[field] === 'boolean' ? [!defaults[field]] : [defaults[field] + 1, 0]
+    for (const value of values) {
+      const settings = create() as any
+      settings[field] = value
+      expect([field, (roundTrip(settings) as any)[field]]).toEqual([field, value])
+    }
+  }
+}
+
+test('layout and routing settings keep every field in a JSON round-trip', () => {
+  const copy = (json: any) => JSON.parse(JSON.stringify(json))
+  checkFieldsRoundTrip(
+    () => new SugiyamaLayoutSettings(),
+    (s) => SugiyamaLayoutSettings.fromJSON(copy(s.toJSON())),
+  )
+  checkFieldsRoundTrip(
+    () => new MdsLayoutSettings(),
+    (s) => MdsLayoutSettings.fromJSON(copy(s.toJSON())),
+  )
+  checkFieldsRoundTrip(
+    () => new CommonLayoutSettings(),
+    (s) => CommonLayoutSettings.fromJSON(copy(s.toJSON())),
+  )
+  checkFieldsRoundTrip(
+    () => new EdgeRoutingSettings(),
+    (s) => EdgeRoutingSettings.fromJSON(copy(s.toJSON())),
+  )
+  checkFieldsRoundTrip(
+    () => new BundlingSettings(),
+    (s) => BundlingSettings.createFromJSON(copy(s.toJSON())),
+  )
+
+  const mds = new MdsLayoutSettings()
+  mds.commonSettings.NodeSeparation = 77
+  expect(MdsLayoutSettings.fromJSON(copy(mds.toJSON())).commonSettings.NodeSeparation).toBe(77)
+})
+
+test('layered layout with settings restored from JSON', () => {
+  const layout = (settings: SugiyamaLayoutSettings) => {
+    const graph = new Graph('graph')
+    const nodes = ['a', 'b', 'c', 'd'].map((id) => graph.addNode(new Node(id)))
+    for (const target of nodes.slice(1)) new Edge(nodes[0], target)
+    const geomGraph = new GeomGraph(graph)
+    for (const n of nodes) new GeomNode(n).boundaryCurve = CurveFactory.mkCircle(20, new Point(0, 0))
+    for (const e of graph.deepEdges) new GeomEdge(e)
+    geomGraph.layoutSettings = settings
+    layoutGeomGraph(geomGraph, null)
+    return nodes.map((n) => (GeomNode.getGeom(n) as GeomNode).center.toJSON())
+  }
+  for (const separation of [10, 50]) {
+    const settings = new SugiyamaLayoutSettings()
+    settings.commonSettings.NodeSeparation = separation
+    const restored = SugiyamaLayoutSettings.fromJSON(JSON.parse(JSON.stringify(settings.toJSON())))
+    expect(layout(restored)).toEqual(layout(settings))
+  }
+  // JSON written by earlier versions has the constraints as plain objects
+  const old = {verticalConstraints: {sameLayerConstraints: []}, horizontalConstraints: {leftRightConstraints: []}} as any
+  expect(layout(SugiyamaLayoutSettings.fromJSON(old))).toEqual(layout(new SugiyamaLayoutSettings()))
 })
 
 test('lineSegment', () => {
