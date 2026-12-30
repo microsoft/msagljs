@@ -22,6 +22,8 @@ export type EdgeRoutingSettingsJSON = {
 
   routeMultiEdgesAsBundles?: boolean
 
+  smoothCorners?: boolean
+
   // if set to true the original spline is kept under the corresponding GeomEdge
   KeepOriginalSpline?: boolean
 }
@@ -31,9 +33,16 @@ export class EdgeRoutingSettings {
     const ret: EdgeRoutingSettingsJSON = {}
     if (this.EdgeRoutingMode != EdgeRoutingMode.Spline) ret.edgeRoutingMode = this.EdgeRoutingMode
     if (this.ConeAngle != 30 * (Math.PI / 180)) ret.coneAngle = this.ConeAngle
-    if (this.padding != 3) ret.padding = this.padding
-    if (this.polylinePadding != 1.5) ret.polylinePadding = this.polylinePadding
+    if (this.padding != 2) ret.padding = this.padding
+    if (this.polylinePadding != 1) ret.polylinePadding = this.polylinePadding
     if (this.bundlingSettings) ret.bundlingSettingsJSON = this.bundlingSettings.toJSON()
+    if (this.routingToParentConeAngle != Math.PI / 6) ret.routingToParentConeAngle = this.routingToParentConeAngle
+    if (this.simpleSelfLoopsForParentEdgesThreshold != 200)
+      ret.simpleSelfLoopsForParentEdgesThreshold = this.simpleSelfLoopsForParentEdgesThreshold
+    if (this.incrementalRoutingThreshold != 5000000) ret.incrementalRoutingThreshold = this.incrementalRoutingThreshold
+    if (!this.routeMultiEdgesAsBundles) ret.routeMultiEdgesAsBundles = this.routeMultiEdgesAsBundles
+    if (this.smoothCorners) ret.smoothCorners = this.smoothCorners
+    if (this.KeepOriginalSpline) ret.KeepOriginalSpline = this.KeepOriginalSpline
 
     return ret
   }
@@ -41,24 +50,26 @@ export class EdgeRoutingSettings {
     const ret = new EdgeRoutingSettings()
     if (source.edgeRoutingMode != null) ret.EdgeRoutingMode = source.edgeRoutingMode
 
-    if (source.coneAngle) ret.coneAngle = source.coneAngle
+    if (source.coneAngle != null) ret.coneAngle = source.coneAngle
 
     // Amount of space to leave around nodes
-    if (source.padding) ret.padding = source.padding
+    if (source.padding != null) ret.padding = source.padding
 
-    if (source.polylinePadding) ret.polylinePadding = source.polylinePadding
+    if (source.polylinePadding != null) ret.polylinePadding = source.polylinePadding
 
     // the settings for general edge bundling
     if (source.bundlingSettingsJSON) ret.bundlingSettings = BundlingSettings.createFromJSON(source.bundlingSettingsJSON)
 
-    if (source.routingToParentConeAngle) ret.routingToParentConeAngle = source.routingToParentConeAngle
+    if (source.routingToParentConeAngle != null) ret.routingToParentConeAngle = source.routingToParentConeAngle
 
-    if (source.simpleSelfLoopsForParentEdgesThreshold)
+    if (source.simpleSelfLoopsForParentEdgesThreshold != null)
       ret.simpleSelfLoopsForParentEdgesThreshold = source.simpleSelfLoopsForParentEdgesThreshold
 
-    if (source.incrementalRoutingThreshold) ret.incrementalRoutingThreshold = source.incrementalRoutingThreshold
+    if (source.incrementalRoutingThreshold != null) ret.incrementalRoutingThreshold = source.incrementalRoutingThreshold
 
-    if (source.routeMultiEdgesAsBundles) ret.routeMultiEdgesAsBundles = source.routeMultiEdgesAsBundles
+    if (source.routeMultiEdgesAsBundles != null) ret.routeMultiEdgesAsBundles = source.routeMultiEdgesAsBundles
+
+    if (source.smoothCorners) ret.smoothCorners = source.smoothCorners
 
     // if set to true the original spline is kept under the corresponding GeomEdge
     if (source.KeepOriginalSpline) ret.KeepOriginalSpline = source.KeepOriginalSpline
