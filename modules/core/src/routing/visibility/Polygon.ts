@@ -100,10 +100,8 @@ export class Polygon {
       } else if (this.pnt(this.Prev(m)).sub(mp).dot(directionToTheHill) >= 0) {
         p1 = this.Prev(m)
       } else {
-        p2 = m
+        p1 = p2 = m
       }
-
-      p1 = m
     } while (p1 !== p2)
 
     return p1
